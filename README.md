@@ -636,12 +636,21 @@ IEEE 754-2019 defines two encodings for decimal floating-point:
 Both encode the same values, signs and quanta.
 The in-memory form is not part of the language:
 each target uses the encoding its arithmetic works on,
-XORed with the encoding of `0E+0` so that all bits clear means zero
+laid out or XORed so that all bits clear means zero
 (see [Design decisions](#design-decisions) items 9 and 10).
+In software `decimal64` is BID XORed with the encoding of `0E+0`,
+and `decimal128` is
+[UBD](https://migueldecimal128.github.io/decimal128-www/whitepapers/ubd.html),
+a layout of the same fields designed by MiguelDecimal128,
+in which the coefficient comes out with one mask, the exponent with one shift,
+and all bits clear is already `0E+0`.
+On the IBM targets both are DPD, XORed.
 `math/decimal`'s `Native64bits` and `Native128bits` expose the exact stored
-representation, including the XOR, and preserve every bit pattern on each
-target. `math/decimal.NativeRepresentation`
-reports `BIDXOR` or `DPDXOR`. Explicit BID and DPD codecs in `math/decimal`
+representation, including the XOR. Every `decimal64` pattern round-trips;
+a `decimal128` pattern that is not well-formed UBD reads as a NaN.
+`math/decimal.NativeRepresentation`
+reports `BIDXOR` or `DPDXOR`, which names the `decimal64` layout and, on the
+IBM targets, the `decimal128` one; it has no value for UBD. Explicit BID and DPD codecs in `math/decimal`
 convert to and from either IEEE interchange encoding; neither encoding is
 privileged by the native bits functions. The existing `encoding/binary` and `gob` wire
 contracts explicitly choose BID, independently of the native representation.
@@ -1539,15 +1548,19 @@ floats' treatment of `-0` and `+0` to every cohort.
    `var total decimal64` has the value and quantum of `decimal64(0)`,
    so `total += 19.99` gives `19.99`, as `var total float64` would.
    Go's zero value is all bits clear, so all bits clear must mean `0E+0`.
-   A value in memory is therefore the target's encoding XORed with the
-   encoding of that zero. In software that is `0x31c0000000000000` for `decimal64`,
-   and `0x3040000000000000` in the high word of `decimal128`;
-   on the IBM targets it is the DPD encoding of zero,
-   `0x2238000000000000` and `0x2208000000000000`
-   ([design decision 10](#design-decisions)).
-   The `Native` bits functions expose that exact stored form, XOR included, and
-   preserve all bits. Explicit `math/decimal` codecs exchange either BID or DPD
-   without the XOR. `encoding/binary` and `gob` retain their explicit BID wire
+   In software `decimal128` is stored as UBD, whose fields are the sign,
+   the coefficient and the exponent itself rather than a biased one,
+   so all fields clear is `0E+0` with no adjustment.
+   `decimal64` has no such layout in 64 bits: one layout for every value
+   needs 54 coefficient bits, 10 exponent bits and a sign, 65 in all.
+   It is BID XORed with the encoding of `0E+0`, `0x31c0000000000000`.
+   On the IBM targets both are XORed with the DPD encoding of zero,
+   `0x2238000000000000` and `0x2208000000000000` in the high word of
+   `decimal128` ([design decision 10](#design-decisions)).
+   The `Native` bits functions expose that exact stored form, XOR included;
+   every `decimal64` pattern round-trips, and a `decimal128` pattern that is
+   not well-formed UBD reads as a NaN. Explicit `math/decimal` codecs exchange
+   either BID or DPD without the XOR. `encoding/binary` and `gob` retain their explicit BID wire
    contracts. Arithmetic is unchanged.
    Reason: Go's spec says the zero value of a numeric type is `0`,
    and `0E+0` is what IEEE 754-2019 gives for converting the integer 0,
@@ -1560,15 +1573,17 @@ floats' treatment of `-0` and `+0` to every cohort.
    which departs from IEEE's preferred exponent.
    The cost is that C code using `_Decimal64` can't share decimal values
    in memory without conversion,
-   `unsafe` reinterpretation sees the XORed form,
+   `unsafe` reinterpretation sees UBD or the XORed form,
    and debuggers that decode `DW_ATE_decimal_float` need the same conversion.
    *Status:* implemented, including debugger support for GDB.
    Go's GDB support script (`runtime-gdb.py`) has a decimal printer.
-   It undoes the XOR using two runtime constants recorded in DWARF,
-   decodes BID or DPD itself, and prints the `fmt` form, quantum included,
+   It tells the stored layout from two runtime constants recorded in DWARF,
+   undoes the XOR or decodes UBD, decodes BID or DPD itself, and prints the
+   `fmt` form, quantum included,
    for locals and parameters in registers or on the stack, globals,
    struct fields, array, slice and map elements, and values behind pointers.
-   It is tested live on linux/arm64 and statically on linux/amd64 and linux/ppc64le.
+   It was tested live on linux/arm64 before `decimal128` moved to UBD;
+   its UBD decoding is tested statically, as are linux/amd64 and linux/ppc64le.
 
 10. **Decimal hardware on the IBM targets.**
     On `ppc64le` and `s390x` the compiler lowers decimal operators to the hardware's
@@ -2141,7 +2156,7 @@ Still wrong or missing, to be fixed before any CL series:
 
 - **Debuggers.** GDB shows decimal values correctly when Go's printer
   script is loaded. Without it, and in GDB expression arithmetic or assignment,
-  GDB decodes the XORed memory form and shows wrong values (item 9).
+  GDB decodes the stored form as plain IEEE and shows wrong values (item 9).
   Delve has no decimal support. ppc64le has not been checked in a live GDB session.
 - **Performance.** linux/amd64 figures come from hosted CI runners, whose
   hardware varies from run to run; see [Performance](#performance).
@@ -2204,6 +2219,9 @@ The changes are distributed as follows:
 ### Standard library
 
 `internal/bid` is the one kernel.
+`decimal64`'s arithmetic is generated from width-generic templates and works
+on BID; `decimal128`'s is the UBD kernel, written by MiguelDecimal128,
+behind which the BID entry points are conversions.
 The runtime, `strconv`, `math/decimal`, `testing/quick`
 and the compiler's constant encoding and fast paths go through it directly,
 and `hash/maphash` through the runtime's hasher.
@@ -2907,3 +2925,14 @@ shaped the direction of this proposal —
 in particular the argument for built-in types over a library
 and the focus on IEEE 754 conformance.
 Thanks to all who contributed to that discussion.
+
+MiguelDecimal128 ([@migueldecimal128](https://github.com/migueldecimal128))
+designed UBD, the layout in which the prototype stores `decimal128`
+([UBD](https://migueldecimal128.github.io/decimal128-www/whitepapers/ubd.html)),
+and wrote its kernel in `internal/bid`, the compiler's `decimal128` fast paths
+and the conversions in the runtime and `strconv`
+([UBD in a Compiler](https://migueldecimal128.github.io/decimal128-www/whitepapers/ubd-go.html),
+[marcelocantos/go#1](https://github.com/marcelocantos/go/pull/1)).
+Their library [decimal128-go](https://github.com/migueldecimal128/decimal128-go)
+and their Go port of the UW-Madison decimal application benchmarks
+are the comparison points in [Performance](#performance).
