@@ -825,7 +825,8 @@ not comparisons, default types or existing nondecimal arithmetic.
 
 For untyped arithmetic, “finite decimal expansion” must be distinguished from
 “exact rational value”. `1.0 / 3.0` is the exact rational 1/3; it has no finite
-decimal expansion and no quantum. It is not rounded until conversion.
+decimal expansion, so no exponent holds it exactly. It keeps the quantum
+`q(x)-q(y)` and is not rounded until conversion.
 
 The following table gives the propagation rules.
 The fork implements them, and its tests cover each row.
@@ -841,7 +842,7 @@ Here `q(x)` denotes a present quantum.
 | Unary `+` and `-` on a real constant | Preserve the attribute. Zero has no sign in the constant system. |
 | Untyped real `+` or `-`, with both quanta present | Use the smaller quantum. |
 | Untyped real `*`, with both quanta present | Add the quanta. |
-| Non-integer untyped real `/`, with both quanta present | If the quotient has a finite decimal expansion, use the largest exponent no greater than `q(x)-q(y)` at which its coefficient is integral. Otherwise the attribute is absent. For a zero quotient use `q(x)-q(y)`. |
+| Non-integer untyped real `/`, with both quanta present | If the quotient has a finite decimal expansion, use the largest exponent no greater than `q(x)-q(y)` at which its coefficient is integral. Otherwise use `q(x)-q(y)`, IEEE 754's preferred exponent for a quotient, so that `1.00 / 3 * 3` is `1.00`. For a zero quotient use `q(x)-q(y)`. |
 | Typed integer arithmetic, integer division, remainder, bitwise operations, integer shifts | Use quantum zero for the integer result. A shift has no IEEE decimal preferred-exponent rule. |
 | Other real arithmetic with an absent operand quantum | The result has no quantum. |
 | Conversion to an integer type | Use quantum zero for a legal conversion. |
@@ -870,10 +871,11 @@ const Twice = Base * 2
 const Third = 1.0 / 3.0
 
 // in an importing package
-var p decimal64 = prices.Base  // 1.50
-var q decimal64 = prices.Twice // 3.00
-var n decimal64 = -prices.Base // -1.50
-var r decimal64 = prices.Third // 0.3333333333333333
+var p decimal64 = prices.Base          // 1.50
+var q decimal64 = prices.Twice         // 3.00
+var n decimal64 = -prices.Base         // -1.50
+var r decimal64 = prices.Third         // 0.3333333333333333
+var t decimal64 = prices.Other / 3 * 3 // 2.00
 ```
 
 Both type checkers, export/import and the compiler must agree on value and
@@ -912,7 +914,7 @@ so the author chooses by typing the constant or not:
 ```go
 const a decimal64 = 1
 const b = a / 3 * 3             // 0.9999999999999999, as at run time
-const c decimal64 = 1.0 / 3 * 3 // 1: exact, then converted
+const c decimal64 = 1.0 / 3 * 3 // 1.0: exact, then converted
 ```
 
 The rounding here is to the type's 16 or 34 digits.
@@ -2036,7 +2038,7 @@ at [marcelocantos/go (decimal branch)](https://github.com/marcelocantos/go/tree/
 A [live playground](https://marcelocantos.github.io/go-decimal-proposal/)
 compiles and runs it in the browser, with no server involved.
 The playground bundle is built from the revision in
-[`toolchain.lock`](toolchain.lock), dd4b0c18d6: the UBD `decimal128` kernel,
+[`toolchain.lock`](toolchain.lock), c2429c435c: the UBD `decimal128` kernel,
 one 128-bit kernel on every target, and the tuned `decimal64` operators (see
 [Performance](#performance)), text, parsing, formats and `min`/`max` that
 follow the float precedent, with no hexadecimal output, explicit BID and DPD
@@ -2044,8 +2046,8 @@ codecs, the square root, powers, exponential and logarithms of
 `math/decimal`, its fixed-scale operations (`QuoQuantize`, `Decompose`,
 `Compose` and the `AwayFromZero` mode), IEEE 754-2019's total order, class and
 predicates (`TotalOrder`, `TotalCompare`, `Class`, `IsCanonical` and the rest),
-the conditionally compiled public API and
-the fix for decimal128 fields in larger structs returned in registers.
+the conditionally compiled public API, constant quotients that keep
+IEEE 754's preferred quantum, and the fix for decimal128 fields in larger structs returned in registers.
 Decimal is opt-in with `GOEXPERIMENT=decimal`. The playground's
 checkbox is checked initially; unchecking it selects the compiler flag and
 standard-library API for experiment-off builds without changing the program.
@@ -2054,7 +2056,7 @@ The page's footer identifies the revision running in that deployment.
 The prototype changes the kernel, compiler, runtime and standard library.
 Earlier drafts gave inconsistent file and line counts. They are omitted here
 rather than treated as measures of completeness or maintenance cost.
-At the pinned revision, dd4b0c18d6, `all.bash` passes on darwin/arm64 with
+At the pinned revision, c2429c435c, `all.bash` passes on darwin/arm64 with
 decimal off and with it on, which includes the API checks for both surfaces.
 The decimal suites also pass under POWER emulation, and the browser
 playground journey passes.
@@ -2293,7 +2295,7 @@ suites, and encodes operands and decodes results with its own formulas.
 "Independent" means a different model from the one that wrote the kernel;
 no person wrote or reviewed it.
 
-At the pin, dd4b0c18d6, it runs 115,950 cases per target (add, subtract,
+At the pin, c2429c435c, it runs 115,950 cases per target (add, subtract,
 multiply, divide and quantize in all six rounding modes, parsing with its
 status, and text round trips), 37,600 of them also through the operators or
 `QuantizeMode`. It finds no discrepancy natively on darwin/arm64 or under
@@ -2398,11 +2400,13 @@ implementation. The pin 5032fd7754 added `QuoQuantize`, `Decompose`,
 `Compose` and the `AwayFromZero` rounding mode to `math/decimal`.
 `QuoQuantize` takes about 7 ns for `decimal64` and 12 ns for `decimal128` on
 darwin/arm64; the existing rows were not re-measured.
-The current pin, dd4b0c18d6, replaces `decimal128`'s arithmetic with the UBD
+The current pin, c2429c435c, replaces `decimal128`'s arithmetic with the UBD
 kernel (marcelocantos/go#1, #7 and #8), makes compact inline code the default
 for both types (`-d=decimalinline=2`), adds IEEE 754-2019's total order, class
-and predicates, and removes hexadecimal output and the `Native` bits
-functions, and retakes the linux/amd64 benchmark baseline. The figures below
+and predicates, removes hexadecimal output and the `Native` bits functions,
+retakes the linux/amd64 benchmark baseline, and keeps the preferred quantum
+for constant quotients with no finite decimal expansion, which changes no
+run-time code. The figures below
 predate those changes and have not been remeasured at this pin.
 
 The tables below were measured at the pins they name. In outline:

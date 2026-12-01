@@ -478,8 +478,8 @@ comparison, default types or existing nondecimal arithmetic.
 Untyped arithmetic distinguishes a finite decimal expansion from an exact
 rational value.
 `1.0 / 3.0` is the exact rational 1/3.
-It has no finite decimal expansion and no quantum, and it is not rounded until
-conversion.
+It has no finite decimal expansion, so no exponent holds it exactly.
+It keeps the quantum `q(x)-q(y)` and is not rounded until conversion.
 
 The propagation rules follow.
 `q(x)` denotes a present quantum.
@@ -494,7 +494,7 @@ The propagation rules follow.
 | Unary `+` and `-` on a real constant | Preserve the attribute. Zero has no sign in the constant system. |
 | Untyped real `+` or `-`, with both quanta present | Use the smaller quantum. |
 | Untyped real `*`, with both quanta present | Add the quanta. |
-| Non-integer untyped real `/`, with both quanta present | If the quotient has a finite decimal expansion, use the largest exponent no greater than `q(x)-q(y)` at which its coefficient is integral. Otherwise the attribute is absent. For a zero quotient use `q(x)-q(y)`. |
+| Non-integer untyped real `/`, with both quanta present | If the quotient has a finite decimal expansion, use the largest exponent no greater than `q(x)-q(y)` at which its coefficient is integral. Otherwise use `q(x)-q(y)`, IEEE 754's preferred exponent for a quotient, so that `1.00 / 3 * 3` is `1.00`. For a zero quotient use `q(x)-q(y)`. |
 | Typed integer arithmetic, integer division, remainder, bitwise operations, integer shifts | Use quantum zero for the integer result. A shift has no IEEE decimal preferred-exponent rule. |
 | Other real arithmetic with an absent operand quantum | The result has no quantum. |
 | Conversion to an integer type | Use quantum zero for a legal conversion. |
@@ -525,10 +525,11 @@ const Twice = Base * 2
 const Third = 1.0 / 3.0
 
 // in an importing package
-var p decimal64 = prices.Base  // 1.50
-var q decimal64 = prices.Twice // 3.00
-var n decimal64 = -prices.Base // -1.50
-var r decimal64 = prices.Third // 0.3333333333333333
+var p decimal64 = prices.Base          // 1.50
+var q decimal64 = prices.Twice         // 3.00
+var n decimal64 = -prices.Base         // -1.50
+var r decimal64 = prices.Third         // 0.3333333333333333
+var t decimal64 = prices.Other / 3 * 3 // 2.00
 ```
 
 Both type checkers, export data and the compiler must agree on value and quantum
@@ -562,7 +563,7 @@ by typing the constant or not:
 ```go
 const a decimal64 = 1
 const b = a / 3 * 3             // 0.9999999999999999, as at run time
-const c decimal64 = 1.0 / 3 * 3 // 1: exact, then converted
+const c decimal64 = 1.0 / 3 * 3 // 1.0: exact, then converted
 ```
 
 The rounding here is to the type's 16 or 34 digits.
@@ -1689,7 +1690,7 @@ holds.
 
 The implementation is a fork of the Go compiler and standard library at
 [marcelocantos/go](https://github.com/marcelocantos/go/tree/decimal), branch
-`decimal`, pinned at `dd4b0c18d6`.
+`decimal`, pinned at `c2429c435c`.
 A [playground](https://marcelocantos.github.io/go-decimal-proposal/) built from
 that revision compiles and runs decimal programs in the browser; its checkbox
 selects experiment-off builds without changing the program.
