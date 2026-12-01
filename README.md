@@ -634,17 +634,21 @@ IEEE 754-2019 defines two encodings for decimal floating-point:
   manipulate directly. Software implementations favour it.
 
 Both encode the same values, signs and quanta.
-The in-memory form is not part of the language:
+The in-memory form is not part of the language, and no function exposes it:
 each target uses the encoding its arithmetic works on,
-XORed with the encoding of `0E+0` so that all bits clear means zero
+laid out or XORed so that all bits clear means zero
 (see [Design decisions](#design-decisions) items 9 and 10).
-`math/decimal`'s `Native64bits` and `Native128bits` expose the exact stored
-representation, including the XOR, and preserve every bit pattern on each
-target. `math/decimal.NativeRepresentation`
-reports `BIDXOR` or `DPDXOR`. Explicit BID and DPD codecs in `math/decimal`
-convert to and from either IEEE interchange encoding; neither encoding is
-privileged by the native bits functions. The existing `encoding/binary` and `gob` wire
-contracts explicitly choose BID, independently of the native representation.
+In software `decimal64` is BID XORed with the encoding of `0E+0`,
+and `decimal128` is
+[UBD](https://migueldecimal128.github.io/decimal128-www/whitepapers/ubd.html),
+a layout of the same fields designed by MiguelDecimal128,
+in which the coefficient comes out with one mask, the exponent with one shift,
+and all bits clear is already `0E+0`.
+On the IBM targets both are DPD, XORed.
+Explicit BID and DPD codecs in `math/decimal`
+convert to and from either IEEE interchange encoding. The existing
+`encoding/binary` and `gob` wire contracts explicitly choose BID, on every
+target.
 
 Key properties of the types:
 
@@ -821,7 +825,8 @@ not comparisons, default types or existing nondecimal arithmetic.
 
 For untyped arithmetic, “finite decimal expansion” must be distinguished from
 “exact rational value”. `1.0 / 3.0` is the exact rational 1/3; it has no finite
-decimal expansion and no quantum. It is not rounded until conversion.
+decimal expansion, so no exponent holds it exactly. It keeps the quantum
+`q(x)-q(y)` and is not rounded until conversion.
 
 The following table gives the propagation rules.
 The fork implements them, and its tests cover each row.
@@ -837,7 +842,7 @@ Here `q(x)` denotes a present quantum.
 | Unary `+` and `-` on a real constant | Preserve the attribute. Zero has no sign in the constant system. |
 | Untyped real `+` or `-`, with both quanta present | Use the smaller quantum. |
 | Untyped real `*`, with both quanta present | Add the quanta. |
-| Non-integer untyped real `/`, with both quanta present | If the quotient has a finite decimal expansion, use the largest exponent no greater than `q(x)-q(y)` at which its coefficient is integral. Otherwise the attribute is absent. For a zero quotient use `q(x)-q(y)`. |
+| Non-integer untyped real `/`, with both quanta present | If the quotient has a finite decimal expansion, use the largest exponent no greater than `q(x)-q(y)` at which its coefficient is integral. Otherwise use `q(x)-q(y)`, IEEE 754's preferred exponent for a quotient, so that `1.00 / 3 * 3` is `1.00`. For a zero quotient use `q(x)-q(y)`. |
 | Typed integer arithmetic, integer division, remainder, bitwise operations, integer shifts | Use quantum zero for the integer result. A shift has no IEEE decimal preferred-exponent rule. |
 | Other real arithmetic with an absent operand quantum | The result has no quantum. |
 | Conversion to an integer type | Use quantum zero for a legal conversion. |
@@ -866,10 +871,11 @@ const Twice = Base * 2
 const Third = 1.0 / 3.0
 
 // in an importing package
-var p decimal64 = prices.Base  // 1.50
-var q decimal64 = prices.Twice // 3.00
-var n decimal64 = -prices.Base // -1.50
-var r decimal64 = prices.Third // 0.3333333333333333
+var p decimal64 = prices.Base          // 1.50
+var q decimal64 = prices.Twice         // 3.00
+var n decimal64 = -prices.Base         // -1.50
+var r decimal64 = prices.Third         // 0.3333333333333333
+var t decimal64 = prices.Other / 3 * 3 // 2.00
 ```
 
 Both type checkers, export/import and the compiler must agree on value and
@@ -908,7 +914,7 @@ so the author chooses by typing the constant or not:
 ```go
 const a decimal64 = 1
 const b = a / 3 * 3             // 0.9999999999999999, as at run time
-const c decimal64 = 1.0 / 3 * 3 // 1: exact, then converted
+const c decimal64 = 1.0 / 3 * 3 // 1.0: exact, then converted
 ```
 
 The rounding here is to the type's 16 or 34 digits.
@@ -978,26 +984,18 @@ as `ParseFloat` does.
 `FormatDecimal` panics for a bitSize other than 64 or 128, as `FormatFloat`
 does for one other than 32 or 64, and at bitSize 64 it converts the value to
 `decimal64` first, as `FormatFloat` converts to `float32` at 32.
-Its formats are a float's, `b`, `e`, `E`, `f`, `g`, `G`, `x` and `X`; any
-other byte gives `%` and the byte, as for `FormatFloat`. `'b'` writes the
+Its formats are a float's but `x` and `X`: `b`, `e`, `E`, `f`, `g` and `G`;
+any other byte gives `%` and the byte, as for `FormatFloat`. `'b'` writes the
 coefficient and the decimal exponent of its last digit, `150e-2` for `1.50`:
 a float's `'b'` writes its integer significand and a power of two, and a
-decimal's radix is ten. `'x'` and `'X'` write `-0xh.hhhhp±dd`, a hexadecimal
-fraction and a binary exponent laid out as `FormatFloat` lays them out, of
-the decimal's value rounded to nearest, ties to even, at the precision asked
-for: most decimal values have no finite binary fraction, so the digits are
-rounded, as `'e'` with a precision rounds. A decimal that is exactly a
-`float64` value formats as that `float64` does. The precision has no cap, as
-for `FormatFloat`; a decimal whose reduced denominator has a factor of 5 has
-no terminating binary expansion, so its digits continue where a float's
-would be zeros.
+decimal's radix is ten. There is no hexadecimal output: IEEE 754-2019
+defines hexadecimal text for binary formats only (clauses 5.4.3 and 5.12.3),
+most decimal values have no finite binary fraction, and hexadecimal text has
+no place for the quantum. `ParseDecimal` still reads hexadecimal numerals,
+because it accepts what the language accepts as a floating-point literal.
 With `prec` of −1 the decimal formats write every digit of the coefficient,
 where for a float they write the fewest digits that round-trip: a decimal's
 digits are its quantum, and the quantum is part of what round-trips.
-With `'x'` and `'X'` precision −1 means what it means for a float, the fewest
-digits that `ParseDecimal` at the same bitSize reads back as the same value;
-hexadecimal text has no quantum, so the value round-trips and the member of
-its cohort does not (`1.50` formats as `0x1.8p+00`).
 With `g` it is the canonical string:
 the coefficient digits with the quantum preserved,
 in exponent form when the adjusted exponent is below −4
@@ -1006,10 +1004,10 @@ or when the quantum is above the units digit,
 which fixed notation can't show: `1e+03` is not `1000`.
 So `1234567.89` formats as `1.23456789e+06`, as a `float64` does.
 
-**`fmt`**: Decimal types support a float's verbs, `v`, `b`, `e`, `E`, `f`,
-`F`, `g`, `G`, `x` and `X`, with `%b`, `%x` and `%X` as `strconv`'s `'b'`,
-`'x'` and `'X'`, and the flags, width and precision a float takes.
-`go vet` accepts the same verbs.
+**`fmt`**: Decimal types support a float's verbs but `%x` and `%X`: `v`,
+`b`, `e`, `E`, `f`, `F`, `g` and `G`, with `%b` as `strconv`'s `'b'`, and the
+flags, width and precision a float takes.
+`go vet` accepts the same verbs and reports `%x` and `%X`.
 Scanning a decimal accepts what scanning a float accepts, including the
 `1.2p4` form, whose product is formed exactly and rounded once.
 `%v` and `%g` without a precision print the canonical string
@@ -1068,27 +1066,19 @@ and do not allocate on them;
 the rare result that needs a third attempt at higher precision
 takes memory from the heap.
 They have had two tuning passes.
-The package provides the counterparts of `Float64bits`:
-`Native64bits`, `Native64frombits`, `Native128bits` and `Native128frombits`.
-They copy the exact stored bits, including the zero-value XOR, without
-conversion or canonicalization. `Native64bits(0)` is zero, and
-`Native64bits(Native64frombits(b)) == b` holds for every bit pattern;
-the equivalent guarantee holds for both decimal128 words, high word first,
-as `math/bits` orders a `(hi, lo)` pair.
-As for a float, the words do not depend on byte order;
-they differ only between a target that stores BID and one that stores DPD,
-which `NativeRepresentation` names.
-The result is implementation-specific, not an interchange encoding.
-It also provides width-specific interchange codecs:
+The package provides the counterparts of `Float64bits`, width-specific
+interchange codecs:
 `BID64bits`, `BID64frombits`, `BID128bits`, `BID128frombits`,
 `DPD64bits`, `DPD64frombits`, `DPD128bits` and `DPD128frombits`.
-These exchange IEEE encoding words without the zero-value XOR, with the
-high word first for decimal128. A codec matching the native encoding
-preserves all encoding bits; crossing encodings preserves the IEEE value,
-quantum and NaN payload and can canonicalize non-canonical encodings.
-The typed constant `NativeRepresentation` has type `Representation` and
-is `BIDXOR` or `DPDXOR`, naming both the encoding and the XOR adjustment.
-Its documentation specifies the zero masks for each width.
+`Float64bits` returns a float's memory form and its IEEE encoding at once; a
+decimal has two IEEE encodings, so the caller names one, and its memory form
+is not specified, so nothing returns it.
+For decimal128 the words are high word first, as `math/bits` orders a
+`(hi, lo)` pair, and as for a float they do not depend on byte order.
+A codec preserves the IEEE value, quantum and NaN payload. Where the target
+computes in the codec's encoding (BID for `decimal64`, except on `ppc64le`,
+and DPD for both widths on `ppc64le`) it also preserves every encoding bit;
+otherwise it can canonicalize non-canonical encodings.
 The exact set is open to review.
 The package is separate from `math` as `math/cmplx` is.
 It is generic, rather than limited to `decimal128` as `math` is to `float64`,
@@ -1445,9 +1435,9 @@ floats' treatment of `-0` and `+0` to every cohort.
    *Status:* implemented, `database/sql` included.
 
 3. **Helper functions live in `math/decimal`.**
-   Nothing is added to `math`: the generic arithmetic helpers, the
-   counterparts of `Float64bits` (`Native64bits` and its siblings) and the
-   width-specific encoding codecs live in the new `math/decimal` package,
+   Nothing is added to `math`: the generic arithmetic helpers and the
+   width-specific encoding codecs, the counterparts of `Float64bits`, live in
+   the new `math/decimal` package,
    and `sort` gains nothing.
    Reason: a separate package for a family of types follows `math/cmplx`,
    and the complex types add nothing to `math`, not even bits functions.
@@ -1539,15 +1529,19 @@ floats' treatment of `-0` and `+0` to every cohort.
    `var total decimal64` has the value and quantum of `decimal64(0)`,
    so `total += 19.99` gives `19.99`, as `var total float64` would.
    Go's zero value is all bits clear, so all bits clear must mean `0E+0`.
-   A value in memory is therefore the target's encoding XORed with the
-   encoding of that zero. In software that is `0x31c0000000000000` for `decimal64`,
-   and `0x3040000000000000` in the high word of `decimal128`;
-   on the IBM targets it is the DPD encoding of zero,
-   `0x2238000000000000` and `0x2208000000000000`
-   ([design decision 10](#design-decisions)).
-   The `Native` bits functions expose that exact stored form, XOR included, and
-   preserve all bits. Explicit `math/decimal` codecs exchange either BID or DPD
-   without the XOR. `encoding/binary` and `gob` retain their explicit BID wire
+   Otherwise the memory form is the implementation's choice, not part of the
+   language, and no function exposes it.
+   In software `decimal128` is stored as UBD, whose fields are the sign,
+   the coefficient and the exponent itself rather than a biased one,
+   so all fields clear is `0E+0` with no adjustment.
+   `decimal64` has no such layout in 64 bits: one layout for every value
+   needs 54 coefficient bits, 10 exponent bits and a sign, 65 in all.
+   It is BID XORed with the encoding of `0E+0`, `0x31c0000000000000`.
+   On the IBM targets both are XORed with the DPD encoding of zero,
+   `0x2238000000000000` and `0x2208000000000000` in the high word of
+   `decimal128` ([design decision 10](#design-decisions)).
+   Explicit `math/decimal` codecs exchange either BID or DPD.
+   `encoding/binary` and `gob` retain their explicit BID wire
    contracts. Arithmetic is unchanged.
    Reason: Go's spec says the zero value of a numeric type is `0`,
    and `0E+0` is what IEEE 754-2019 gives for converting the integer 0,
@@ -1560,15 +1554,17 @@ floats' treatment of `-0` and `+0` to every cohort.
    which departs from IEEE's preferred exponent.
    The cost is that C code using `_Decimal64` can't share decimal values
    in memory without conversion,
-   `unsafe` reinterpretation sees the XORed form,
+   `unsafe` reinterpretation sees UBD or the XORed form,
    and debuggers that decode `DW_ATE_decimal_float` need the same conversion.
    *Status:* implemented, including debugger support for GDB.
    Go's GDB support script (`runtime-gdb.py`) has a decimal printer.
-   It undoes the XOR using two runtime constants recorded in DWARF,
-   decodes BID or DPD itself, and prints the `fmt` form, quantum included,
+   It tells the stored layout from two runtime constants recorded in DWARF,
+   undoes the XOR or decodes UBD, decodes BID or DPD itself, and prints the
+   `fmt` form, quantum included,
    for locals and parameters in registers or on the stack, globals,
    struct fields, array, slice and map elements, and values behind pointers.
-   It is tested live on linux/arm64 and statically on linux/amd64 and linux/ppc64le.
+   It was tested live on linux/arm64 before `decimal128` moved to UBD;
+   its UBD decoding is tested statically, as are linux/amd64 and linux/ppc64le.
 
 10. **Decimal hardware on the IBM targets.**
     On `ppc64le` and `s390x` the compiler lowers decimal operators to the hardware's
@@ -1576,8 +1572,7 @@ floats' treatment of `-0` and `+0` to every cohort.
     XORed with the DPD encoding of `0E+0`, so an operator needs no change of encoding.
     The software milestone does not depend on it.
     The memory form is not part of the language:
-    the `Native` bits functions expose the native stored representation and explicit
-    codecs exchange BID or DPD on every target. The wire formats retain their
+    explicit codecs exchange BID or DPD on every target. The wire formats retain their
     explicit encoding contracts. Both encodings represent the same values and quanta.
     Reason: see [Native decimal hardware](#native-decimal-hardware).
     *Status:* implemented for `ppc64le` and verified under QEMU;
@@ -1826,7 +1821,6 @@ That layout was only ever an assumption, and it costs nothing a program may rely
   so arithmetic, comparison, hashing and formatting can't tell them apart.
 - **Interchange is explicit.** `math/decimal` provides both BID and DPD codecs.
   `encoding/binary` and `gob` retain their specified BID wire encoding on every target.
-  The `Native` bits functions expose the native stored form instead.
 - **Memory never was uniform.** Byte order already differs between targets,
   and [design decision 9](#design-decisions) means memory isn't a plain IEEE encoding anywhere.
   Code reading decimals through `unsafe` was never portable.
@@ -1838,7 +1832,6 @@ The costs are these:
 - **Explicit encoding conversion.** Some non-canonical patterns have no
   bit-for-bit counterpart in the other encoding. A codec crossing BID and DPD
   interprets those patterns as their IEEE values and returns canonical encoding.
-  The `Native` bits functions preserve every pattern and perform no conversion.
 - **Conversion cost.** Explicit interchange codecs and wire formats convert
   between encodings when their requested encoding differs from the native one.
 - **Code.** Those targets need decimal operations in the compiler's SSA,
@@ -2045,13 +2038,16 @@ at [marcelocantos/go (decimal branch)](https://github.com/marcelocantos/go/tree/
 A [live playground](https://marcelocantos.github.io/go-decimal-proposal/)
 compiles and runs it in the browser, with no server involved.
 The playground bundle is built from the revision in
-[`toolchain.lock`](toolchain.lock), 5032fd7754: the tuned kernel and
-`decimal64` operators (see [Performance](#performance)), text, parsing,
-formats and `min`/`max` that follow the float precedent, the stored-bits
-functions and explicit BID and DPD codecs, all in `math/decimal`, the square root, powers, exponential and logarithms of
+[`toolchain.lock`](toolchain.lock), c2429c435c: the UBD `decimal128` kernel,
+one 128-bit kernel on every target, and the tuned `decimal64` operators (see
+[Performance](#performance)), text, parsing, formats and `min`/`max` that
+follow the float precedent, with no hexadecimal output, explicit BID and DPD
+codecs, the square root, powers, exponential and logarithms of
 `math/decimal`, its fixed-scale operations (`QuoQuantize`, `Decompose`,
-`Compose` and the `AwayFromZero` mode), the conditionally compiled public API and
-the fix for decimal128 fields in larger structs returned in registers.
+`Compose` and the `AwayFromZero` mode), IEEE 754-2019's total order, class and
+predicates (`TotalOrder`, `TotalCompare`, `Class`, `IsCanonical` and the rest),
+the conditionally compiled public API, constant quotients that keep
+IEEE 754's preferred quantum, and the fix for decimal128 fields in larger structs returned in registers.
 Decimal is opt-in with `GOEXPERIMENT=decimal`. The playground's
 checkbox is checked initially; unchecking it selects the compiler flag and
 standard-library API for experiment-off builds without changing the program.
@@ -2060,7 +2056,7 @@ The page's footer identifies the revision running in that deployment.
 The prototype changes the kernel, compiler, runtime and standard library.
 Earlier drafts gave inconsistent file and line counts. They are omitted here
 rather than treated as measures of completeness or maintenance cost.
-At the pinned revision, 5032fd7754, `all.bash` passes on darwin/arm64 with
+At the pinned revision, c2429c435c, `all.bash` passes on darwin/arm64 with
 decimal off and with it on, which includes the API checks for both surfaces.
 The decimal suites also pass under POWER emulation, and the browser
 playground journey passes.
@@ -2141,7 +2137,7 @@ Still wrong or missing, to be fixed before any CL series:
 
 - **Debuggers.** GDB shows decimal values correctly when Go's printer
   script is loaded. Without it, and in GDB expression arithmetic or assignment,
-  GDB decodes the XORed memory form and shows wrong values (item 9).
+  GDB decodes the stored form as plain IEEE and shows wrong values (item 9).
   Delve has no decimal support. ppc64le has not been checked in a live GDB session.
 - **Performance.** linux/amd64 figures come from hosted CI runners, whose
   hardware varies from run to run; see [Performance](#performance).
@@ -2204,6 +2200,9 @@ The changes are distributed as follows:
 ### Standard library
 
 `internal/bid` is the one kernel.
+`decimal64`'s arithmetic is generated from width-generic templates and works
+on BID; `decimal128`'s is the UBD kernel, written by MiguelDecimal128,
+behind which the BID entry points are conversions.
 The runtime, `strconv`, `math/decimal`, `testing/quick`
 and the compiler's constant encoding and fast paths go through it directly,
 and `hash/maphash` through the runtime's hasher.
@@ -2296,7 +2295,7 @@ suites, and encodes operands and decodes results with its own formulas.
 "Independent" means a different model from the one that wrote the kernel;
 no person wrote or reviewed it.
 
-At the pin, 5032fd7754, it runs 115,950 cases per target (add, subtract,
+At the pin, c2429c435c, it runs 115,950 cases per target (add, subtract,
 multiply, divide and quantize in all six rounding modes, parsing with its
 status, and text round trips), 37,600 of them also through the operators or
 `QuantizeMode`. It finds no discrepancy natively on darwin/arm64 or under
@@ -2397,12 +2396,20 @@ their arguments as `FormatFloat` and `ParseFloat` do; `fmt` is unchanged.
 The new `'x'` format takes 90 to 185 ns at precision −1 and 30 to 60 ns at
 explicit precisions on ordinary values. The previous pin, ccc8ddcdac, moved
 the stored-bits functions from `math` to `math/decimal` and changed no
-implementation. The current pin, 5032fd7754, adds `QuoQuantize`, `Decompose`,
+implementation. The pin 5032fd7754 added `QuoQuantize`, `Decompose`,
 `Compose` and the `AwayFromZero` rounding mode to `math/decimal`.
 `QuoQuantize` takes about 7 ns for `decimal64` and 12 ns for `decimal128` on
 darwin/arm64; the existing rows were not re-measured.
+The current pin, c2429c435c, replaces `decimal128`'s arithmetic with the UBD
+kernel (marcelocantos/go#1, #7 and #8), makes compact inline code the default
+for both types (`-d=decimalinline=2`), adds IEEE 754-2019's total order, class
+and predicates, removes hexadecimal output and the `Native` bits functions,
+retakes the linux/amd64 benchmark baseline, and keeps the preferred quantum
+for constant quotients with no finite decimal expansion, which changes no
+run-time code. The figures below
+predate those changes and have not been remeasured at this pin.
 
-The tables below are remeasured at the pin. In outline:
+The tables below were measured at the pins they name. In outline:
 division by powers of ten and by two-word divisors uses precomputed
 reciprocals instead of hardware division; the common word-sized cases have
 exact fast paths, inline in the compiler for `+`, `-`, `*` and the
@@ -2907,3 +2914,14 @@ shaped the direction of this proposal —
 in particular the argument for built-in types over a library
 and the focus on IEEE 754 conformance.
 Thanks to all who contributed to that discussion.
+
+MiguelDecimal128 ([@migueldecimal128](https://github.com/migueldecimal128))
+designed UBD, the layout in which the prototype stores `decimal128`
+([UBD](https://migueldecimal128.github.io/decimal128-www/whitepapers/ubd.html)),
+and wrote its kernel in `internal/bid`, the compiler's `decimal128` fast paths
+and the conversions in the runtime and `strconv`
+([UBD in a Compiler](https://migueldecimal128.github.io/decimal128-www/whitepapers/ubd-go.html),
+[marcelocantos/go#1](https://github.com/marcelocantos/go/pull/1)).
+Their library [decimal128-go](https://github.com/migueldecimal128/decimal128-go)
+and their Go port of the UW-Madison decimal application benchmarks
+are the comparison points in [Performance](#performance).

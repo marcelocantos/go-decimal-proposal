@@ -21,9 +21,8 @@ import (
 type bits128 struct{ hi, lo uint64 }
 
 // forkBits returns the BID encoding of d, the form every other candidate
-// reports. decimal.Native128bits is the stored form, which is XORed with the
-// encoding of zero so that the zero value is all bits clear; comparing it
-// with a BID encoding reads every exponent 6176 places off.
+// reports. The fork's stored form is not an IEEE encoding, so the
+// comparison goes through the BID codec.
 func forkBits(d decimal128) bits128 { hi, lo := decimal.BID128bits(d); return bits128{hi, lo} }
 
 func decimalFromBits(b bits128) decimal128 { return decimal.BID128frombits(b.hi, b.lo) }
