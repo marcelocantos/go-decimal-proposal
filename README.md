@@ -634,7 +634,7 @@ IEEE 754-2019 defines two encodings for decimal floating-point:
   manipulate directly. Software implementations favour it.
 
 Both encode the same values, signs and quanta.
-The in-memory form is not part of the language:
+The in-memory form is not part of the language, and no function exposes it:
 each target uses the encoding its arithmetic works on,
 laid out or XORed so that all bits clear means zero
 (see [Design decisions](#design-decisions) items 9 and 10).
@@ -645,15 +645,10 @@ a layout of the same fields designed by MiguelDecimal128,
 in which the coefficient comes out with one mask, the exponent with one shift,
 and all bits clear is already `0E+0`.
 On the IBM targets both are DPD, XORed.
-`math/decimal`'s `Native64bits` and `Native128bits` expose the exact stored
-representation, including the XOR. Every `decimal64` pattern round-trips;
-a `decimal128` pattern that is not well-formed UBD reads as a NaN.
-`math/decimal.NativeRepresentation`
-reports `BIDXOR` or `DPDXOR`, which names the `decimal64` layout and, on the
-IBM targets, the `decimal128` one; it has no value for UBD. Explicit BID and DPD codecs in `math/decimal`
-convert to and from either IEEE interchange encoding; neither encoding is
-privileged by the native bits functions. The existing `encoding/binary` and `gob` wire
-contracts explicitly choose BID, independently of the native representation.
+Explicit BID and DPD codecs in `math/decimal`
+convert to and from either IEEE interchange encoding. The existing
+`encoding/binary` and `gob` wire contracts explicitly choose BID, on every
+target.
 
 Key properties of the types:
 
@@ -1069,27 +1064,19 @@ and do not allocate on them;
 the rare result that needs a third attempt at higher precision
 takes memory from the heap.
 They have had two tuning passes.
-The package provides the counterparts of `Float64bits`:
-`Native64bits`, `Native64frombits`, `Native128bits` and `Native128frombits`.
-They copy the exact stored bits, including the zero-value XOR, without
-conversion or canonicalization. `Native64bits(0)` is zero, and
-`Native64bits(Native64frombits(b)) == b` holds for every bit pattern;
-the equivalent guarantee holds for both decimal128 words, high word first,
-as `math/bits` orders a `(hi, lo)` pair.
-As for a float, the words do not depend on byte order;
-they differ only between a target that stores BID and one that stores DPD,
-which `NativeRepresentation` names.
-The result is implementation-specific, not an interchange encoding.
-It also provides width-specific interchange codecs:
+The package provides the counterparts of `Float64bits`, width-specific
+interchange codecs:
 `BID64bits`, `BID64frombits`, `BID128bits`, `BID128frombits`,
 `DPD64bits`, `DPD64frombits`, `DPD128bits` and `DPD128frombits`.
-These exchange IEEE encoding words without the zero-value XOR, with the
-high word first for decimal128. A codec matching the native encoding
-preserves all encoding bits; crossing encodings preserves the IEEE value,
-quantum and NaN payload and can canonicalize non-canonical encodings.
-The typed constant `NativeRepresentation` has type `Representation` and
-is `BIDXOR` or `DPDXOR`, naming both the encoding and the XOR adjustment.
-Its documentation specifies the zero masks for each width.
+`Float64bits` returns a float's memory form and its IEEE encoding at once; a
+decimal has two IEEE encodings, so the caller names one, and its memory form
+is not specified, so nothing returns it.
+For decimal128 the words are high word first, as `math/bits` orders a
+`(hi, lo)` pair, and as for a float they do not depend on byte order.
+A codec preserves the IEEE value, quantum and NaN payload. Where the target
+computes in the codec's encoding (BID for `decimal64`, except on `ppc64le`,
+and DPD for both widths on `ppc64le`) it also preserves every encoding bit;
+otherwise it can canonicalize non-canonical encodings.
 The exact set is open to review.
 The package is separate from `math` as `math/cmplx` is.
 It is generic, rather than limited to `decimal128` as `math` is to `float64`,
@@ -1446,9 +1433,9 @@ floats' treatment of `-0` and `+0` to every cohort.
    *Status:* implemented, `database/sql` included.
 
 3. **Helper functions live in `math/decimal`.**
-   Nothing is added to `math`: the generic arithmetic helpers, the
-   counterparts of `Float64bits` (`Native64bits` and its siblings) and the
-   width-specific encoding codecs live in the new `math/decimal` package,
+   Nothing is added to `math`: the generic arithmetic helpers and the
+   width-specific encoding codecs, the counterparts of `Float64bits`, live in
+   the new `math/decimal` package,
    and `sort` gains nothing.
    Reason: a separate package for a family of types follows `math/cmplx`,
    and the complex types add nothing to `math`, not even bits functions.
@@ -1540,6 +1527,8 @@ floats' treatment of `-0` and `+0` to every cohort.
    `var total decimal64` has the value and quantum of `decimal64(0)`,
    so `total += 19.99` gives `19.99`, as `var total float64` would.
    Go's zero value is all bits clear, so all bits clear must mean `0E+0`.
+   Otherwise the memory form is the implementation's choice, not part of the
+   language, and no function exposes it.
    In software `decimal128` is stored as UBD, whose fields are the sign,
    the coefficient and the exponent itself rather than a biased one,
    so all fields clear is `0E+0` with no adjustment.
@@ -1549,10 +1538,8 @@ floats' treatment of `-0` and `+0` to every cohort.
    On the IBM targets both are XORed with the DPD encoding of zero,
    `0x2238000000000000` and `0x2208000000000000` in the high word of
    `decimal128` ([design decision 10](#design-decisions)).
-   The `Native` bits functions expose that exact stored form, XOR included;
-   every `decimal64` pattern round-trips, and a `decimal128` pattern that is
-   not well-formed UBD reads as a NaN. Explicit `math/decimal` codecs exchange
-   either BID or DPD without the XOR. `encoding/binary` and `gob` retain their explicit BID wire
+   Explicit `math/decimal` codecs exchange either BID or DPD.
+   `encoding/binary` and `gob` retain their explicit BID wire
    contracts. Arithmetic is unchanged.
    Reason: Go's spec says the zero value of a numeric type is `0`,
    and `0E+0` is what IEEE 754-2019 gives for converting the integer 0,
@@ -1583,8 +1570,7 @@ floats' treatment of `-0` and `+0` to every cohort.
     XORed with the DPD encoding of `0E+0`, so an operator needs no change of encoding.
     The software milestone does not depend on it.
     The memory form is not part of the language:
-    the `Native` bits functions expose the native stored representation and explicit
-    codecs exchange BID or DPD on every target. The wire formats retain their
+    explicit codecs exchange BID or DPD on every target. The wire formats retain their
     explicit encoding contracts. Both encodings represent the same values and quanta.
     Reason: see [Native decimal hardware](#native-decimal-hardware).
     *Status:* implemented for `ppc64le` and verified under QEMU;
@@ -1833,7 +1819,6 @@ That layout was only ever an assumption, and it costs nothing a program may rely
   so arithmetic, comparison, hashing and formatting can't tell them apart.
 - **Interchange is explicit.** `math/decimal` provides both BID and DPD codecs.
   `encoding/binary` and `gob` retain their specified BID wire encoding on every target.
-  The `Native` bits functions expose the native stored form instead.
 - **Memory never was uniform.** Byte order already differs between targets,
   and [design decision 9](#design-decisions) means memory isn't a plain IEEE encoding anywhere.
   Code reading decimals through `unsafe` was never portable.
@@ -1845,7 +1830,6 @@ The costs are these:
 - **Explicit encoding conversion.** Some non-canonical patterns have no
   bit-for-bit counterpart in the other encoding. A codec crossing BID and DPD
   interprets those patterns as their IEEE values and returns canonical encoding.
-  The `Native` bits functions preserve every pattern and perform no conversion.
 - **Conversion cost.** Explicit interchange codecs and wire formats convert
   between encodings when their requested encoding differs from the native one.
 - **Code.** Those targets need decimal operations in the compiler's SSA,
