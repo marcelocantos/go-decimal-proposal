@@ -59,7 +59,8 @@ The sources are the original's, with these changes for the current fork:
 FORK=$HOME/go-decimal ./run.sh
 ```
 
-At fork commit `5032fd7754`, with Python 3.13.0 and libmpdec 2.5.1:
+At fork commit `ecec540f8d`, with Python 3.13.0 and libmpdec 2.5.1, as at
+`5032fd7754` before it:
 
 | Target | Execution | Cases | Public-path checks | Failures |
 |---|---|---:|---:|---:|

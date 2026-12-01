@@ -1,5 +1,12 @@
 # Performance of the built-in decimal types
 
+**The figures below predate the current pin,
+[ecec540f8d](https://github.com/marcelocantos/go/commit/ecec540f8d), and
+have not been remeasured at it.** Since 2026-11-22 `decimal128` is stored as
+UBD and computed by the UBD kernel (marcelocantos/go#1, #7 and #8), where
+the figures were measured on the earlier BID kernel, and compact inline code
+(`-d=decimalinline=2`) is now the default for both types.
+
 State at the fork's `decimal` branch on 2026-11-16. The playground is
 pinned to
 [5032fd7754](https://github.com/marcelocantos/go/commit/5032fd7754), which
@@ -859,6 +866,7 @@ no stone left unturned.
 | 11-15 | 6262f481d3 | The float precedent: text thresholds, parsing, `FormatFloat`'s formats and bit sizes, `'x'` and `%x` with a table-based fast path, `min`/`max` by totalOrder, one gob wire type, `reflect` `Bits` and `OverflowDecimal`, `math`'s names | No arithmetic changed; cohort `min`/`max` +2.5 ns; `FormatDecimal`/`ParseDecimal` at bitSize 64 +3 ns; `'x'` at precision −1 90–185 ns; pin moved |
 | 11-15 | ccc8ddcdac | The stored-bits functions move from `math` to `math/decimal` as `Native64bits` and its siblings | No implementation changed |
 | 11-16 | c4cd3b35f6 (pinned as 5032fd7754) | `AwayFromZero`, `QuoQuantize` (division rounded once to a quantum), `Decompose` and `Compose` | `QuoQuantize` 7.0 ns for `decimal64` and 12–13 ns for `decimal128` on darwin/arm64, 17 and 25 ns on the CI runner; no allocation; existing rows not re-measured; pin moved |
+| 11-22 to 12-01 | ecec540f8d | `decimal128` stored as UBD and computed by the UBD kernel (marcelocantos/go#1, #7, #8); compact inline code by default; IEEE 754-2019 total order, class and predicates; no hexadecimal output; the `Native` bits functions removed | Not remeasured here |
 
 The individual commits, 138 of them, are on the fork's
 [`perf/t13-final`](https://github.com/marcelocantos/go/commits/perf/t13-final)
