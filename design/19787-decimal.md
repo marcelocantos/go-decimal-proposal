@@ -713,37 +713,29 @@ as 64.
 
 `FormatDecimal` checks its arguments as `FormatFloat` does.
 A bitSize other than 64 or 128 panics, bitSize 64 converts the value to
-`decimal64` first, and a format byte other than `b`, `e`, `E`, `f`, `g`, `G`,
-`x` or `X` gives `%` and the byte.
+`decimal64` first, and a format byte other than `b`, `e`, `E`, `f`, `g` or `G`
+gives `%` and the byte.
+There is no `'x'` or `'X'`: IEEE 754-2019 defines hexadecimal text for binary
+formats only (clauses 5.4.3 and 5.12.3), most decimal values have no finite
+binary fraction, and hexadecimal text has no place for the quantum.
+`ParseDecimal` still reads hexadecimal numerals, because it accepts what the
+language accepts as a floating-point literal.
 
 - `'b'` writes the coefficient and the decimal exponent of its last digit,
   `150e-2` for `1.50`, the radix-ten form of a float's `'b'`.
-- `'x'` and `'X'` write a float's `-0xh.hhhhp±dd`, a hexadecimal fraction and a
-  binary exponent laid out as `FormatFloat` lays them out, of the decimal's
-  value rounded to nearest, ties to even, at the precision asked for.
-  A decimal that is exactly a `float64` value formats as that `float64` does.
-  Most decimal values have no finite binary fraction, so the digits are rounded,
-  as `'e'` with a precision rounds.
-  The precision has no cap, as for `FormatFloat`; unlike a float's, the
-  expansion of a decimal whose reduced denominator has a factor of 5 does not
-  terminate, so digits past its first ones are real digits, not zeros.
 - With the decimal formats (`e`, `E`, `f`, `g`, `G`), precision −1 means every
   coefficient digit, where for a float it means the fewest digits that
   round-trip, because a decimal's digits carry its quantum.
-  With `'x'` and `'X'` it means what it means for a float, the fewest digits
-  that `ParseDecimal` at the same bitSize reads back as the same value.
-  Hexadecimal text has no quantum, so the value round-trips and the member of
-  its cohort does not (`1.50` is `0x1.8p+00`).
 - `'g'` at precision −1 is the canonical string, laid out as design decision 2
   specifies: `1234567.89` formats as `1.23456789e+06`, as a `float64` does, and
   `1e+03` is not `1000`.
 
 An explicit precision changes the text, not the stored value.
 
-**`fmt`.** The decimal types take a float's verbs, `v`, `b`, `e`, `E`, `f`, `F`,
-`g`, `G`, `x` and `X`, with `%b`, `%x` and `%X` as `strconv`'s `'b'`, `'x'` and
-`'X'`, and the flags, width and precision a float takes.
-`go vet` accepts the same verbs.
+**`fmt`.** The decimal types take a float's verbs but `%x` and `%X`: `v`, `b`,
+`e`, `E`, `f`, `F`, `g` and `G`, with `%b` as `strconv`'s `'b'`, and the flags,
+width and precision a float takes.
+`go vet` accepts the same verbs and reports `%x` and `%X`.
 `%v` and `%g` without a precision print the canonical string (`1.50` for a value
 with quantum −2).
 A precision quantizes the output as it does for floats: `%.2f` of `1.5` is
@@ -1025,7 +1017,7 @@ and how other decimal implementations decide the same question (C23 as in draft
 | Divergence from the binary floats | Reason | Precedent |
 |---|---|---|
 | Constants keep the quantum, where a float constant has no sign: `-0.0` is `0` (§1) | Quantum: carrying the quantum is what the types are for, and conversion must be able to keep it | C23 decimal constants: `0.00dd` keeps exponent −2 ◆ Python `Decimal("1.50")` ◆ .NET `1.50m` ◆ Against: [TC39 Decimal](https://github.com/tc39/proposal-decimal) hides trailing zeros |
-| Hexadecimal text (`'x'`, `%x`) gives the value back, not the cohort member, where a float's keeps the sign of a zero (`-0x0p+00`) | Quantum: hexadecimal text has no place for a power of ten | None: C23's `%Da` is decimal, not hexadecimal ◆ C23's `strtod64` reads hexadecimal input by value |
+| No hexadecimal output: `FormatDecimal` has no `'x'` or `'X'`, and `%x` and `%X` are bad verbs; hexadecimal input is read as for a float | Radix and quantum: IEEE 754-2019 defines hexadecimal text for binary formats only (clauses 5.4.3, 5.12.3), and it has no place for a power of ten. Input stays because `ParseDecimal` accepts what the language accepts as a literal | C23's `%Da` writes decimal, not hexadecimal ◆ C23's `strtod64` reads hexadecimal input, rounded once ◆ GDA has no hexadecimal text |
 | gob keeps a zero field's quantum, where it folds a float's `-0` into `+0` (§12) | Quantum: a zero's exponent is its scale (`0.00` is zero to the cent), and a round trip through a struct field should not lose it | The interchange encodings keep a zero's exponent ◆ Java serializes the scale ◆ Python pickles `0.00` as `'0.00'` |
 | `%b` and `'b'` write a power of ten | Radix: a float's `%b` writes its integer significand and a power of two | None as a format ◆ Python's `as_tuple()` and Java's `unscaledValue()` and `scale()` expose the same pair |
 | The stored bits (`decimal.Native64bits`, `unsafe`) are UBD or an encoding XORed with that of `0E+0`, not the IEEE interchange encoding a float's bits are (§9) | Quantum: Go's zero value is all bits clear and must be `0E+0`, which has the exponent of `decimal64(1)`; IEEE's all-bits-zero decimal is `0E-398` | Python's `Decimal()`, Java's `BigDecimal.ZERO` and the older .NET `decimal`'s default have exponent 0 ◆ Against: [TR 24733](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2009/n2849.pdf) and GCC's static zero are `0E-398` ◆ C23 leaves it to the implementation |
