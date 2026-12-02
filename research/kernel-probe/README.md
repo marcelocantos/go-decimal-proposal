@@ -18,7 +18,7 @@ discrepancy in 97,130 cases on each of three targets.
 
 ## What it checks
 
-For add, subtract, multiply, divide and quantize, in every rounding mode:
+For add, subtract, multiply, divide and quantize, in every rounding direction:
 
 - 900 pairs from 30 boundary values: signed and exponent-varying zeros, both
   finite extremes, subnormals, neighbours of the normal boundary,
@@ -27,7 +27,7 @@ For add, subtract, multiply, divide and quantize, in every rounding mode:
   underflow;
 - 2,500 seeded random pairs (seed 20261103) over both BID encoding forms.
 
-It also checks 20 parse cases per mode, with their Inexact, Overflow and
+It also checks 20 parse cases per direction, with their Inexact, Overflow and
 Underflow status, and 3,030 round trips through `fmt.Sprint` and
 `strconv.ParseDecimal`. `probe.py` encodes operands to BID and decodes
 results with its own formulas, never the fork's parser or unpacker, and
@@ -35,8 +35,8 @@ compares sign, coefficient digits and exponent, so the quantum and the sign
 of a zero count. Expected results come from Python's `decimal` module at
 precision 16 with decimal64's exponent range and clamping. `driver.go` runs
 each case through `internal/bid` and, where there is one, through the public
-path: the operators for ties to even, and `decimal.QuantizeMode` in every
-mode.
+path: the operators for ties to even, and `decimal.Quantize` in every
+direction.
 
 ## Changes since 3 November
 
@@ -44,12 +44,16 @@ The sources are the original's, with these changes for the current fork:
 
 - `math.Decimal64frombits`, `math.Decimal64bits` and `math.Decimal64Quantize`
   became `decimal.BID64frombits`, `decimal.BID64bits` and
-  `decimal.QuantizeMode`;
+  `decimal.QuantizeMode`, now `decimal.Quantize`;
 - the kernel's rounding modes now have `math/big`'s order and include
   AwayFromZero, so `probe.py` lists Python's modes in that order and adds
   `ROUND_UP`, which raises the cases per operation from 18,800 to 22,560;
-- the quantize cases are checked through `QuantizeMode` in every mode, not
-  only through `Quantize` for ties to even;
+- the quantize cases are checked through `Quantize` in every mode, not
+  only for ties to even (through `QuantizeMode` until `Quantize` took a
+  rounding direction);
+- the kernel's rounding directions took IEEE 754-2019's names and gained
+  `Round05Up`, so `probe.py` adds Python's `ROUND_05UP` as direction 6,
+  which raises the cases per operation from 22,560 to 26,320;
 - `run.sh` replaces the commands the session ran by hand, and the two small
   programs that printed observations, which checked nothing, are left out.
 
@@ -59,14 +63,17 @@ The sources are the original's, with these changes for the current fork:
 FORK=$HOME/go-decimal ./run.sh
 ```
 
-At fork commit `c2429c435c`, with Python 3.13.0 and libmpdec 2.5.1, as at
-`5032fd7754` before it:
+At fork commit `5cb2444e6a`, with Python 3.13.0 and libmpdec 2.5.1, in
+seven rounding directions:
 
 | Target | Execution | Cases | Public-path checks | Failures |
 |---|---|---:|---:|---:|
-| darwin/arm64 | native | 115,950 | 37,600 | 0 |
-| linux/386 | Docker (`debian:bookworm-slim`), emulated | 115,950 | 37,600 | 0 |
-| linux/s390x | Docker (`debian:bookworm-slim`), emulated, big-endian | 115,950 | 37,600 | 0 |
+| darwin/arm64 | native | 134,770 | 41,360 | 0 |
+| linux/386 | Docker (`debian:bookworm-slim`), emulated | 134,770 | 41,360 | 0 |
+| linux/s390x | Docker (`debian:bookworm-slim`), emulated, big-endian | 134,770 | 41,360 | 0 |
+
+In six directions, before `Round05Up`, it ran 115,950 cases per target with
+no failures at `c2429c435c` and `5032fd7754`.
 
 The linux binaries are statically linked, built with `CGO_ENABLED=0`, and run
 with no network and a read-only mount. Emulated execution exercises the

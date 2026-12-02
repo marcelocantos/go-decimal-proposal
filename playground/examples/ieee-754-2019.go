@@ -70,26 +70,24 @@ func main() {
 	fmt.Println("ParseDecimal(\"1e400\"):", err)
 
 	fmt.Println("\n--- Quantize and SameQuantum (clauses 5.3.2, 5.7.3) ---")
-	// Quantize gives x the exponent of y, rounding if it must.
+	// Quantize gives x the exponent of y, rounding if it must in the
+	// rounding direction (clause 4.3) that every call names.
 	price := decimal64(2.675)
 	cent := decimal64(0.01)
-	fmt.Println("Quantize(2.675, 0.01) =", decimal.Quantize(price, cent)) // the tie goes to the even 8
-	fmt.Println("Quantize(2.665, 0.01) =", decimal.Quantize[decimal64](2.665, cent))
-	fmt.Println("Quantize(2, 0.01) =", decimal.Quantize[decimal64](2, cent))
+	even := decimal.RoundTiesToEven
+	fmt.Println("Quantize(2.675, 0.01, RoundTiesToEven) =", decimal.Quantize(price, cent, even)) // the tie goes to the even 8
+	fmt.Println("Quantize(2.665, 0.01, RoundTiesToEven) =", decimal.Quantize[decimal64](2.665, cent, even))
+	fmt.Println("Quantize(2, 0.01, RoundTiesToEven) =", decimal.Quantize[decimal64](2, cent, even))
 	fmt.Println("SameQuantum(1.0, 1.00):", decimal.SameQuantum[decimal64](1.0, 1.00))
 	fmt.Println("SameQuantum(2.17, 9.99):", decimal.SameQuantum[decimal64](2.17, 9.99))
-	// QuantizeMode takes the rounding direction (clause 4.3) explicitly.
-	for _, m := range []struct {
-		name string
-		mode decimal.RoundingMode
-	}{
-		{"ToNearestEven", decimal.ToNearestEven},
-		{"ToNearestAway", decimal.ToNearestAway},
-		{"ToZero", decimal.ToZero},
-		{"ToPositiveInf", decimal.ToPositiveInf},
-		{"ToNegativeInf", decimal.ToNegativeInf},
+	// IEEE 754-2019's five directions, with its names, and two of the
+	// General Decimal Arithmetic's.
+	for _, rd := range []decimal.RoundingDirection{
+		decimal.RoundTiesToEven, decimal.RoundTiesToAway, decimal.RoundTowardZero,
+		decimal.RoundTowardPositive, decimal.RoundTowardNegative,
+		decimal.RoundAwayFromZero, decimal.Round05Up,
 	} {
-		fmt.Printf("QuantizeMode(-2.665, 0.01, %s) = %v\n", m.name, decimal.QuantizeMode[decimal64](-2.665, cent, m.mode))
+		fmt.Printf("Quantize(-2.665, 0.01, %v) = %v\n", rd, decimal.Quantize[decimal64](-2.665, cent, rd))
 	}
 
 	fmt.Println("\n--- Rounding to an integer (clause 5.9) and the other functions ---")
@@ -175,7 +173,7 @@ func main() {
 	// quantum (clause 5.3.2): the value of one unit in the last digit.
 	fmt.Println("Quantum(1.50) =", decimal.Quantum(a), " Quantum(-5e+03) =", decimal.Quantum[decimal64](-5e3))
 	fmt.Println("Quantum(0.00) =", decimal.Quantum[decimal64](0.00), " Quantum(-Inf) =", decimal.Quantum(-inf))
-	fmt.Println("Quantize(2.675, Quantum(0.01)) =", decimal.Quantize(price, decimal.Quantum(cent)))
+	fmt.Println("Quantize(2.675, Quantum(0.01), RoundTiesToEven) =", decimal.Quantize(price, decimal.Quantum(cent), even))
 	// getPayload, setPayload and setPayloadSignaling (clause 9.7).
 	fmt.Println("Payload(NaNWithPayload(42)) =", decimal.Payload(decimal.NaNWithPayload[decimal64](tag)))
 	fmt.Println("Payload(1.5) =", decimal.Payload[decimal64](1.5)) // not a NaN

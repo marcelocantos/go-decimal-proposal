@@ -15,7 +15,7 @@ import (
  "strconv"
 )
 
-type Request struct { Op string; X, Y uint64; Mode bid.Mode; Text string }
+type Request struct { Op string; X, Y uint64; Mode bid.RoundingDirection; Text string }
 type Response struct { Bits uint64; Public uint64; HasPublic bool; Text string; RoundTrip uint64; Status bid.Status; Error string }
 func main() {
  in := json.NewDecoder(bufio.NewReader(os.Stdin))
@@ -33,15 +33,15 @@ func main() {
   case "sub": r.Bits = bid.Sub64(q.X,q.Y,q.Mode); p = a-b
   case "mul": r.Bits = bid.Mul64(q.X,q.Y,q.Mode); p = a*b
   case "div": r.Bits = bid.Div64(q.X,q.Y,q.Mode); p = a/b
-  case "quantize": r.Bits = bid.Quantize64(q.X,q.Y,q.Mode); p = decimal.QuantizeMode(a,b,decimal.RoundingMode(q.Mode))
+  case "quantize": r.Bits = bid.Quantize64(q.X,q.Y,q.Mode); p = decimal.Quantize(a,b,decimal.RoundingDirection(q.Mode))
   case "parse": r.Bits,r.Status = bid.Parse64(q.Text,q.Mode)
   case "string": r.Bits = q.X
   default: panic("bad operation")
   }
-  // The operators round to nearest, ties to even; QuantizeMode takes every mode.
-  if q.Op == "quantize" || q.Mode == bid.ToNearestEven && q.Op != "parse" && q.Op != "string" { r.Public=decimal.BID64bits(p); r.HasPublic=true }
+  // The operators round to nearest, ties to even; Quantize takes every direction.
+  if q.Op == "quantize" || q.Mode == bid.RoundTiesToEven && q.Op != "parse" && q.Op != "string" { r.Public=decimal.BID64bits(p); r.HasPublic=true }
   r.Text = string(bid.Append64(nil,r.Bits))
-  r.RoundTrip,_ = bid.Parse64(r.Text,bid.ToNearestEven)
+  r.RoundTrip,_ = bid.Parse64(r.Text,bid.RoundTiesToEven)
   if q.Op == "string" {
    r.Text = fmt.Sprint(a)
    parsed,err := strconv.ParseDecimal(r.Text,64)

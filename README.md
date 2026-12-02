@@ -223,7 +223,7 @@ Per the [Go 2 language change template](https://github.com/golang/proposal/blob/
   reflection, formatting, codecs, SQL conversion and generic constraints.
 
   The tests include an exact `math/big` oracle
-  and 4,718 conformance vectors, most written without reference to the kernel.
+  and 4,723 conformance vectors, most written without reference to the kernel.
   Parts of the design are not implemented yet.
   A [live playground](https://marcelocantos.github.io/go-decimal-proposal/)
   runs the fork in the browser.
@@ -247,7 +247,8 @@ Per the [Go 2 language change template](https://github.com/golang/proposal/blob/
   No. As with `float64`, an operator can't return an error,
   so division by zero and overflow produce infinity or NaN,
   and a calculation can be checked once at the end.
-  Business rounding is explicit, through `Quantize`, `QuantizeMode`
+  Business rounding is explicit, through `Quantize`,
+  which rounds to a quantum in a rounding direction every call names,
   and `QuoQuantize`, which divides and rounds once to a quantum.
 
 - **Is this about generics?**
@@ -1028,15 +1029,20 @@ the counterparts of `Float64bits` included, in `math/decimal`.
 `Decimal interface { ~decimal64 | ~decimal128 }`:
 `Abs`, `Ceil`, `Floor`, `Trunc`, `Round`, `RoundToEven`,
 `Quantize`, `SameQuantum`, `Reduce`, `FMA`, `Mod`, `Remainder`,
-`Copysign`, `Signbit`, `Dim`, `NaN`, `Inf`, `IsNaN`, `IsInf`,
-and `QuantizeMode`, which quantizes with an explicit `RoundingMode`
-for the directed and half-away modes that the operators do not provide.
+`Copysign`, `Signbit`, `Dim`, `NaN`, `Inf`, `IsNaN`, `IsInf`.
+`Quantize(x, y, rd)` rounds to the quantum of `y` in the
+`RoundingDirection` `rd`, which every call names, including the directed
+and half-away directions that the operators do not provide.
 For fixed-scale arithmetic it adds what IEEE 754 leaves out:
 `QuoQuantize`, which divides and rounds once to a given quantum
 (SQL's division to a scale, Java's `divide(divisor, scale, mode)`),
 `Decompose` and `Compose`, which convert between a value and its
-coefficient and exponent, and the `AwayFromZero` mode.
-`RoundingMode` has `math/big.RoundingMode`'s six names and values.
+coefficient and exponent, and two rounding directions of the General
+Decimal Arithmetic: `RoundAwayFromZero`, which rounds every inexact
+magnitude up, and `Round05Up`, which makes a later rounding to fewer
+digits give the result of rounding once.
+`RoundingDirection`'s five IEEE 754-2019 directions have the standard's
+names (`RoundTiesToEven`, …) and `math/big.RoundingMode`'s values.
 Each arithmetic function computes in the format of its type argument.
 The package also has the operations of IEEE 754-2019 beyond arithmetic:
 `Sqrt`, `Ldexp`, `Logb`, `Ilogb` and `Nextafter` (clauses 5.4.1, 5.3.3
@@ -1462,14 +1468,24 @@ floats' treatment of `-0` and `+0` to every cohort.
    Conversions to and from `float64` and text do not carry payloads.
    Reason: this is the `float64` precedent; dynamic rounding modes
    are global state Go does not have, and the financial half-up case
-   is a rounding *operation* (`Round`, `QuantizeMode`), not a mode.
+   is a rounding *operation* (`Round`, `Quantize`), not a mode.
+   What such an operation takes is IEEE 754-2019's
+   rounding-direction attribute (clause 4.3), so `math/decimal`'s
+   `RoundingDirection` and its directions have the standard's names
+   (`RoundTiesToEven`, `RoundTowardZero`, …) and `math/big`'s values;
+   `math/big` is not an IEEE implementation, and the
+   [design document](design/19787-decimal.md#4-rounding-directions-and-snan)
+   records the divergence from its names.
+   `Quantize` and `QuoQuantize` take the direction at every call,
+   because `Quantize(x, 0.01)` would not say that it rounds ties to even.
    Payload propagation follows the same precedent and IEEE's
    recommendation; see [open issue 7](#open-issues) for what remains open.
    *Status:* implemented for the operators, which round once,
    to nearest with ties to even; signalling NaN is quieted,
    and payloads and signs propagate as described.
-   The kernel implements IEEE's five modes and `AwayFromZero`.
-   Explicit-mode rounding is public through `decimal.QuantizeMode`
+   The kernel implements IEEE's five directions and two of the General
+   Decimal Arithmetic's, `RoundAwayFromZero` and `Round05Up`.
+   Explicit rounding is public through `decimal.Quantize`
    and `decimal.QuoQuantize`.
 
 5. **Conversions are correctly rounded from the exact source value.**
@@ -1732,15 +1748,15 @@ for _, item := range items {
     // Negated comparisons reject NaN as well as out-of-range values.
     if !(item.Price >= 0 && item.Price <= maxPrice) ||
         !(item.Quantity >= 0 && item.Quantity <= maxQuantity) ||
-        item.Price != decimal.Quantize(item.Price, cent) ||
+        item.Price != decimal.Quantize(item.Price, cent, decimal.RoundTiesToEven) ||
         item.Quantity != decimal.Trunc(item.Quantity) {
         panic("invalid invoice line")
     }
     subtotal += item.Price * item.Quantity
 }
 taxRate := decimal128(0.0825)
-tax := decimal.Quantize(subtotal*taxRate, cent)
-total := decimal.Quantize(subtotal+tax, cent)
+tax := decimal.Quantize(subtotal*taxRate, cent, decimal.RoundTiesToEven)
+total := decimal.Quantize(subtotal+tax, cent, decimal.RoundTiesToEven)
 if decimal.IsNaN(tax) || decimal.IsInf(tax, 0) ||
     decimal.IsNaN(total) || decimal.IsInf(total, 0) {
     panic("invoice result is not finite")
@@ -2038,16 +2054,18 @@ at [marcelocantos/go (decimal branch)](https://github.com/marcelocantos/go/tree/
 A [live playground](https://marcelocantos.github.io/go-decimal-proposal/)
 compiles and runs it in the browser, with no server involved.
 The playground bundle is built from the revision in
-[`toolchain.lock`](toolchain.lock), c2429c435c: the UBD `decimal128` kernel,
+[`toolchain.lock`](toolchain.lock), 5cb2444e6a: the UBD `decimal128` kernel,
 one 128-bit kernel on every target, and the tuned `decimal64` operators (see
 [Performance](#performance)), text, parsing, formats and `min`/`max` that
 follow the float precedent, with no hexadecimal output, explicit BID and DPD
 codecs, the square root, powers, exponential and logarithms of
 `math/decimal`, its fixed-scale operations (`QuoQuantize`, `Decompose`,
-`Compose` and the `AwayFromZero` mode), IEEE 754-2019's total order, class and
+`Compose` and the `RoundAwayFromZero` direction), IEEE 754-2019's total order, class and
 predicates (`TotalOrder`, `TotalCompare`, `Class`, `IsCanonical` and the rest),
 the conditionally compiled public API, constant quotients that keep
-IEEE 754's preferred quantum, and the fix for decimal128 fields in larger structs returned in registers.
+IEEE 754's preferred quantum, IEEE 754-2019's names for the rounding
+directions, with `Round05Up` and a direction at every `Quantize`, and the fix
+for decimal128 fields in larger structs returned in registers.
 Decimal is opt-in with `GOEXPERIMENT=decimal`. The playground's
 checkbox is checked initially; unchecking it selects the compiler flag and
 standard-library API for experiment-off builds without changing the program.
@@ -2056,7 +2074,7 @@ The page's footer identifies the revision running in that deployment.
 The prototype changes the kernel, compiler, runtime and standard library.
 Earlier drafts gave inconsistent file and line counts. They are omitted here
 rather than treated as measures of completeness or maintenance cost.
-At the pinned revision, c2429c435c, `all.bash` passes on darwin/arm64 with
+At the pinned revision, 5cb2444e6a, `all.bash` passes on darwin/arm64 with
 decimal off and with it on, which includes the API checks for both surfaces.
 The decimal suites also pass under POWER emulation, and the browser
 playground journey passes.
@@ -2238,13 +2256,15 @@ Each of these ran green at the commit above.
   in three operand regimes.
   It runs at that size in this repository's CI on linux/amd64,
   and at 10^5 in the package's ordinary test run.
-- **Conformance suite.** `TestConformance` runs 4,718 vectors over
+- **Conformance suite.** `TestConformance` runs 4,723 vectors over
   101 operations in `internal/bid/testdata`.
   4,535 of them were written from the package contract and the standard
   without reading the kernel or the oracle;
-  the 183 added with `QuoQuantize` and `AwayFromZero`
+  the 183 added with `QuoQuantize` and the round-up direction
   were written alongside the kernel change,
-  with expected results computed in exact rational arithmetic outside Go.
+  with expected results computed in exact rational arithmetic outside Go,
+  and the 5 added with `Round05Up` take their results from Python's
+  `decimal` module.
   All pass against the kernel, and `TestConformanceReference` holds
   the oracle to the same vectors.
   It runs in `all.bash`, and in CI on linux/amd64, 386 and js/wasm.
@@ -2254,21 +2274,22 @@ Each of these ran green at the commit above.
   are a local check and stay out of the tree:
   Cowlishaw's decTest, Intel's `readtest.in` and IBM Haifa's FPgen 1.02.
   `TestNoPublishedVectors` enforces that.
-  The kernel and `math/decimal`'s functions pass 24,484 decTest vectors,
-  60,049 Intel vectors and 34,668 FPgen vectors with no failures:
-  119,201 in all.
+  The kernel and `math/decimal`'s functions pass 24,808 decTest vectors,
+  60,060 Intel vectors and 34,668 FPgen vectors with no failures:
+  119,536 in all, at the pin.
   The 260 decTest vectors that round away from zero (decTest's `up`)
-  were skipped until `AwayFromZero` existed. The square root, the powers, the exponential and the
+  were skipped until `RoundAwayFromZero` existed, and the 184 that
+  round-05up (decTest's `05up`) until `Round05Up` did. The square root, the powers, the exponential and the
   logarithms account for 3,113 of them; before `math/decimal` had those
   functions their vectors were skipped.
-  Another 107,041 are skipped, each with a named reason,
+  Another 202,495 are skipped, each with a named reason,
   such as other formats, rounding modes the functions don't take,
   non-IEEE operations, FPgen vectors
   that take a trap the contract doesn't have, and named divergences
   (GDA's `power(0, 0)` is a NaN where IEEE 754-2019's is 1, for one).
   The runner is one file that will be deleted before a CL series.
 - **Allocation.** `TestAllocs` asserts that every exported function of the
-  kernel, at both widths and in six rounding modes,
+  kernel, at both widths and in seven rounding directions,
   allocates nothing on operands that reach the slow paths.
 - **Through the language.** `test/decimal.go`, `test/decimal_const.go`,
   `test/decimal_const_overflow.go`, `test/decimal_map.go` and
@@ -2295,10 +2316,10 @@ suites, and encodes operands and decodes results with its own formulas.
 "Independent" means a different model from the one that wrote the kernel;
 no person wrote or reviewed it.
 
-At the pin, c2429c435c, it runs 115,950 cases per target (add, subtract,
-multiply, divide and quantize in all six rounding modes, parsing with its
-status, and text round trips), 37,600 of them also through the operators or
-`QuantizeMode`. It finds no discrepancy natively on darwin/arm64 or under
+At the pin, 5cb2444e6a, it runs 134,770 cases per target (add, subtract,
+multiply, divide and quantize in all seven rounding directions, parsing with
+its status, and text round trips), 41,360 of them also through the operators
+or `Quantize`; `Round05Up` is checked against Python's `ROUND_05UP`. It finds no discrepancy natively on darwin/arm64 or under
 Docker's emulation on linux/386 and big-endian linux/s390x. At its first run,
 at fork commit 3395b13718, it found none in 97,130 cases per target.
 
@@ -2397,16 +2418,17 @@ The new `'x'` format takes 90 to 185 ns at precision −1 and 30 to 60 ns at
 explicit precisions on ordinary values. The previous pin, ccc8ddcdac, moved
 the stored-bits functions from `math` to `math/decimal` and changed no
 implementation. The pin 5032fd7754 added `QuoQuantize`, `Decompose`,
-`Compose` and the `AwayFromZero` rounding mode to `math/decimal`.
+`Compose` and the round-up rounding direction, now `RoundAwayFromZero`, to
+`math/decimal`.
 `QuoQuantize` takes about 7 ns for `decimal64` and 12 ns for `decimal128` on
 darwin/arm64; the existing rows were not re-measured.
-The current pin, c2429c435c, replaces `decimal128`'s arithmetic with the UBD
+The current pin, 5cb2444e6a, replaces `decimal128`'s arithmetic with the UBD
 kernel (marcelocantos/go#1, #7 and #8), makes compact inline code the default
 for both types (`-d=decimalinline=2`), adds IEEE 754-2019's total order, class
 and predicates, removes hexadecimal output and the `Native` bits functions,
-retakes the linux/amd64 benchmark baseline, and keeps the preferred quantum
+retakes the linux/amd64 benchmark baseline, keeps the preferred quantum
 for constant quotients with no finite decimal expansion, which changes no
-run-time code. The figures below
+run-time code, and renames the rounding directions and adds `Round05Up`. The figures below
 predate those changes and have not been remeasured at this pin.
 
 The tables below were measured at the pins they name. In outline:

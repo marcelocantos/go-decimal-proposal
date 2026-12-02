@@ -16,12 +16,12 @@ func Schedule(principal, annualRate decimal128, months int) []decimal128 {
 	for range months {
 		f *= 1 + r
 	}
-	payment := decimal.QuoQuantize(principal*r*f, f-1, cent, decimal.ToNearestEven)
+	payment := decimal.QuoQuantize(principal*r*f, f-1, cent, decimal.RoundTiesToEven)
 
 	balances := make([]decimal128, months)
 	balance := principal
 	for i := range balances {
-		interest := decimal.QuoQuantize(balance*annualRate, 12, cent, decimal.ToNearestEven)
+		interest := decimal.QuoQuantize(balance*annualRate, 12, cent, decimal.RoundTiesToEven)
 		repaid := payment - interest
 		if i == months-1 || repaid > balance {
 			repaid = balance

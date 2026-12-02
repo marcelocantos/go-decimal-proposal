@@ -30,16 +30,18 @@ FormatDecimal(1.50) = "1.50", ParseDecimal("1.50") = 1.50, <nil>
 ParseDecimal("1e400"): strconv.ParseDecimal: parsing "1e400": value out of range
 
 --- Quantize and SameQuantum (clauses 5.3.2, 5.7.3) ---
-Quantize(2.675, 0.01) = 2.68
-Quantize(2.665, 0.01) = 2.66
-Quantize(2, 0.01) = 2.00
+Quantize(2.675, 0.01, RoundTiesToEven) = 2.68
+Quantize(2.665, 0.01, RoundTiesToEven) = 2.66
+Quantize(2, 0.01, RoundTiesToEven) = 2.00
 SameQuantum(1.0, 1.00): false
 SameQuantum(2.17, 9.99): true
-QuantizeMode(-2.665, 0.01, ToNearestEven) = -2.66
-QuantizeMode(-2.665, 0.01, ToNearestAway) = -2.67
-QuantizeMode(-2.665, 0.01, ToZero) = -2.66
-QuantizeMode(-2.665, 0.01, ToPositiveInf) = -2.66
-QuantizeMode(-2.665, 0.01, ToNegativeInf) = -2.67
+Quantize(-2.665, 0.01, RoundTiesToEven) = -2.66
+Quantize(-2.665, 0.01, RoundTiesToAway) = -2.67
+Quantize(-2.665, 0.01, RoundTowardZero) = -2.66
+Quantize(-2.665, 0.01, RoundTowardPositive) = -2.66
+Quantize(-2.665, 0.01, RoundTowardNegative) = -2.67
+Quantize(-2.665, 0.01, RoundAwayFromZero) = -2.67
+Quantize(-2.665, 0.01, Round05Up) = -2.66
 
 --- Rounding to an integer (clause 5.9) and the other functions ---
 x = 2.5: Trunc 2, Floor 2, Ceil 3, Round 3, RoundToEven 2
@@ -95,7 +97,7 @@ min(NaN, 1) = NaN  max(1, NaN) = NaN
 min(0, -0) = -0  max(-0, 0) = 0
 Quantum(1.50) = 0.01  Quantum(-5e+03) = 1e+03
 Quantum(0.00) = 0.01  Quantum(-Inf) = +Inf
-Quantize(2.675, Quantum(0.01)) = 2.68
+Quantize(2.675, Quantum(0.01), RoundTiesToEven) = 2.68
 Payload(NaNWithPayload(42)) = 42
 Payload(1.5) = -1
 NaNWithPayload(4.2e+01) = NaN  payload 42
