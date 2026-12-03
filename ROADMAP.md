@@ -128,15 +128,17 @@ The rounding function handles the exponent boundaries,
 and the oracle and the conformance suite cover the subnormal,
 underflow and clamp cases.
 
-### Rounding modes — *done*
+### Rounding directions — *done*
 
 Design decision 4: operators round to nearest, ties to even, only.
-IEEE 754's other modes (nearest-away, toward positive, toward negative,
-toward zero) are provided as explicit functions in `math/decimal`
-(`Round`, `Quantize` with a mode argument), never as a global mode.
-The kernel implements all five, and `math/decimal` exposes them:
-`Trunc`, `Floor`, `Ceil`, `Round`, `RoundToEven`, and `QuantizeMode`
-with a `RoundingMode`.
+IEEE 754's other rounding directions (nearest-away, toward positive,
+toward negative, toward zero) are provided as explicit functions in
+`math/decimal` (`Round`, and `Quantize` with a direction argument), never
+as a global mode.
+The kernel implements all five, with IEEE 754-2019's names, and the
+General Decimal Arithmetic's round-up and round-05up, and `math/decimal`
+exposes them: `Trunc`, `Floor`, `Ceil`, `Round`, `RoundToEven`, and
+`Quantize` and `QuoQuantize` with a `RoundingDirection`.
 
 ### Constant model — *done*
 

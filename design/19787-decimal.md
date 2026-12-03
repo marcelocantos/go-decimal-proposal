@@ -170,12 +170,12 @@ func Schedule(principal, annualRate decimal128, months int) []decimal128 {
 	for range months {
 		f *= 1 + r
 	}
-	payment := decimal.QuoQuantize(principal*r*f, f-1, cent, decimal.ToNearestEven)
+	payment := decimal.QuoQuantize(principal*r*f, f-1, cent, decimal.RoundTiesToEven)
 
 	balances := make([]decimal128, months)
 	balance := principal
 	for i := range balances {
-		interest := decimal.QuoQuantize(balance*annualRate, 12, cent, decimal.ToNearestEven)
+		interest := decimal.QuoQuantize(balance*annualRate, 12, cent, decimal.RoundTiesToEven)
 		repaid := payment - interest
 		if i == months-1 || repaid > balance {
 			repaid = balance
@@ -300,7 +300,7 @@ type.
   shopspring cannot state this algorithm without the hand-written
   `divRoundBank`, which divides with `QuoRem` and rounds the remainder itself.
   With built-in types the operators do the arithmetic, and `math/decimal` rounds
-  in any of six modes.
+  in any of seven directions.
 - **Notation.** The payment is `principal*r*f` divided by `f-1` against
   `principal.Mul(r).Mul(f)` divided by `f.Sub(one)`, a comparison is
   `repaid > balance` rather than `repaid.GreaterThan(balance)`, and the inputs
@@ -622,18 +622,27 @@ computing in the format of its type argument:
 - the limit constants `MaxDecimal64`, `SmallestNonzeroDecimal64`,
   `MaxDecimal128` and `SmallestNonzeroDecimal128`, corresponding to `math`'s;
 - the quantum operations, which have no float counterpart: `Quantize`,
-  `QuantizeMode`, `QuoQuantize`, `SameQuantum`, `Quantum` and `Reduce`.
-  `QuantizeMode` quantizes with an explicit `RoundingMode`, for the directed and
-  half-away roundings the operators do not provide.
-  `QuoQuantize(x, y, q, mode)` divides and rounds once to the quantum of `q`,
+  `QuoQuantize`, `SameQuantum`, `Quantum` and `Reduce`.
+  `Quantize(x, y, rd)` rounds `x` to the quantum of `y` in the rounding
+  direction `rd`, which every call states: `Quantize(x, 0.01,
+  RoundTiesToEven)` rounds to the cent.
+  `QuoQuantize(x, y, q, rd)` divides and rounds once to the quantum of `q`,
   the division to a fixed scale of SQL and of Java's
   `BigDecimal.divide(divisor, scale, mode)`, which a division followed by
-  `QuantizeMode` can get wrong by rounding twice;
+  `Quantize` can get wrong by rounding twice;
 - `Decompose` and `Compose`, which convert between a value and its sign,
   coefficient (`hi, lo uint64`) and exponent, for drivers and other libraries;
-- `RoundingMode`, with `math/big.RoundingMode`'s six names, values and `String`
-  method: IEEE 754-2019's five modes and `AwayFromZero`, which rounds every
-  inexact magnitude up ("round up to the next cent");
+- `RoundingDirection`, IEEE 754-2019's rounding-direction attribute (clause
+  4.3), with a `String` method: its five directions with its names
+  (`RoundTiesToEven`, `RoundTiesToAway`, `RoundTowardZero`,
+  `RoundTowardNegative`, `RoundTowardPositive`), and two of the General Decimal
+  Arithmetic's, `RoundAwayFromZero`, which rounds every inexact magnitude up
+  ("round up to the next cent"), and `Round05Up`, which rounds toward zero
+  except that an inexact result whose last digit would be 0 or 5 goes away
+  from zero, so that a later rounding to fewer digits, in any direction, gives
+  the result of rounding once (IBM's decimal hardware calls it "round to
+  prepare for shorter precision").
+  The first six values are `math/big.RoundingMode`'s;
 - `Pown`, `Rootn` and `Compound` (IEEE 754-2019 clause 9.2) and `Payload`,
   `NaNWithPayload` and `SignalingNaNWithPayload` (clause 9.7), which have no
   `math` counterpart and are an [open issue](#open-issues).
@@ -1011,6 +1020,7 @@ and how other decimal implementations decide the same question (C23 as in draft
 | The stored form is unspecified and is not an IEEE interchange encoding, as a float's is: all bits clear is `0E+0`, and no function exposes the stored bits; `math/decimal`'s codecs return an encoding (§9) | Quantum: Go's zero value is all bits clear and must be `0E+0`, which has the exponent of `decimal64(1)`; IEEE's all-bits-zero decimal is `0E-398` | Python's `Decimal()`, Java's `BigDecimal.ZERO` and the older .NET `decimal`'s default have exponent 0 ◆ Against: [TR 24733](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2009/n2849.pdf) and GCC's static zero are `0E-398` ◆ C23 leaves it to the implementation |
 | `math/decimal` is generic over both widths | IEEE 754-2019 decimal: preferred exponents and what fits depend on the format | .NET's `IDecimalFloatingPointIeee754<T>` ◆ [Boost.Decimal](https://github.com/boostorg/decimal)'s templates ◆ C23's `<tgmath.h>` over per-width functions |
 | No complex type with decimal parts; `complex` rejects decimals | No decimal complex format exists, and the proposal adds decimal types only | C23 and TS 18661-2 define no decimal complex types |
+| `RoundingDirection` has IEEE 754-2019's names (`RoundTiesToEven`), where `math/big.RoundingMode` has its own (`ToNearestEven`); the values are `math/big`'s | IEEE 754-2019 decimal: `math/decimal` claims conformance to the standard, which defines a rounding direction for each radix (clause 4.3), and the names let a reader look each one up. `math/big` is not an IEEE implementation, gives IEEE's names in its comments, and exchanges no rounding values with `math/decimal` | C23's decimal rounding has its own macros (`FE_DEC_TONEAREST`) and `fe_dec_setround`, separate from binary's (7.6) ◆ Go packages that implement a standard use its names: `crypto/tls`'s cipher suites, `elliptic.P256`, `unicode.Lu` ◆ Against: `math/big`'s `ToNearestEven` |
 | No `Type.OverflowDecimal` method yet | Temporary: an interface method cannot be absent while `GOEXPERIMENT=decimal` is off (§7); it is added when the experiment graduates | Not applicable: specific to Go's experiment mechanism |
 
 The rules below are not divergences.
@@ -1023,7 +1033,7 @@ zeros:
 | `min` and `max` order the members of a cohort by IEEE 754-2019's totalOrder | `min(-0.0, 0.0)` is `-0` | GDA and Python `max` and `min` break ties by sign and exponent ◆ IEEE 754-2019 and C23 leave it open ◆ Java and .NET choose by operand position |
 | Default text and precision −1 write the member: every coefficient digit, in exponent form for a quantum above the units digit (§2) | The shortest text that reads back as the same float writes `-0`, not `0` | Every digit: C23 `%Da`, GDA to-scientific-string, Python, Java `BigDecimal`, .NET `Decimal64` ◆ Thresholds are Go's floats', where theirs leave `1234567` in fixed notation |
 | Underflow gives the zero IEEE 754-2019 specifies, with its exponent (`0e-398`) | Underflow gives the zero IEEE 754 specifies, with its sign | C23 (5.2.5.3.4), GDA and Python ◆ GCC's `_Decimal64` gives `0E-398` too |
-| `Quantum` and `SameQuantum` inspect the member; `Quantize` and `QuantizeMode` choose it | `Signbit` inspects the member; `Copysign` chooses it | Python `quantize(exp, rounding=…)` ◆ Java `setScale(n, RoundingMode)` ◆ Db2 `QUANTIZE` ◆ The rounding fields of the POWER and z/Architecture quantize instructions |
+| `Quantum` and `SameQuantum` inspect the member; `Quantize` chooses it | `Signbit` inspects the member; `Copysign` chooses it | Python `quantize(exp, rounding=…)` ◆ Java `setScale(n, RoundingMode)` ◆ Db2 `QUANTIZE` ◆ The rounding fields of the POWER and z/Architecture quantize instructions |
 | `IsZero`, `omitempty` and `DeepEqual` go by value, so `0.00` is zero and `1.0` equals `1.00` | They go by value, so `-0` is zero and equals `+0` | — |
 
 Nor is NaN propagation a divergence.
@@ -1122,12 +1132,15 @@ additions](#standard-library-additions)).
 *Status:* implemented.
 `math` is unchanged.
 
-### 4. Rounding modes and sNaN
+### 4. Rounding directions and sNaN
 
 **Operators round to nearest, ties to even; nothing else.** Directed rounding
 and round-half-away are explicit functions in `math/decimal` (`Ceil`, `Floor`,
-`Trunc`, `Round`, `RoundToEven`, `QuantizeMode`, `QuoQuantize`), and
-`RoundingMode` adds `AwayFromZero` to IEEE's five.
+`Trunc`, `Round`, `RoundToEven`, `Quantize`, `QuoQuantize`).
+`RoundingDirection` has IEEE 754-2019's five directions, with its names, and
+adds `RoundAwayFromZero` and `Round05Up` from the General Decimal Arithmetic.
+`Quantize` and `QuoQuantize` take the direction as an argument, with no
+default.
 A signalling NaN is accepted as input and quieted.
 A NaN operand propagates as it does in `float64`: the result is that NaN made
 quiet, with its sign and payload (IEEE 754-2019 clause 6.2.3).
@@ -1138,17 +1151,36 @@ Conversions to and from `float64` and text do not carry payloads.
 
 *Reason:* this is the `float64` precedent.
 Dynamic rounding modes are global state that Go does not have, and the financial
-half-up case is a rounding operation (`Round`, `QuantizeMode`), not a mode.
-`AwayFromZero` is not an IEEE 754 mode, but fixed-scale rules use it, and
-`math/big.RoundingMode`, the General Decimal Arithmetic, Java, Python, SQL and
-#82668 all have it; `RoundingMode` takes `math/big`'s names and values so that
-Go has one vocabulary for rounding.
+half-up case is a rounding operation (`Round`, `Quantize`), not a mode.
+What each such operation takes is IEEE 754-2019's rounding-direction attribute
+(clause 4.3), so the type and its directions take the standard's names, and a
+reader can look each one up; "mode" in IEEE 754-2019 is the dynamic mode of
+clause 4.2, which Go does not have.
+`math/big.RoundingMode` has other names, but `math/big` is not an IEEE
+implementation, its comments give IEEE's names for its modes, and it exchanges
+no rounding values with `math/decimal`; IEEE 754-2019 keeps a decimal
+rounding direction separate from the binary one, as C23 does.
+The values are `math/big`'s, so the two can still be converted.
+A quantize is a decision about how money is rounded, so the direction is
+written at every call: `Quantize(x, 0.01)` would give no hint that it rounds
+ties to even, which a reader could take for half-up, as `math.Round` rounds
+half away from zero.
+`RoundAwayFromZero` is not an IEEE 754 direction, but fixed-scale rules use it,
+and `math/big.RoundingMode`, the General Decimal Arithmetic, Java, Python, SQL
+and #82668 all have it.
+`Round05Up` is not one either: it is the General Decimal Arithmetic's
+round-05up, Python's `ROUND_05UP` and the "round to prepare for shorter
+precision" of IBM's POWER and z/Architecture decimal hardware.
+An inexact result in it never ends in 0 or 5, so a value rounded in it to at
+least one more digit than a later rounding keeps is rounded there as the exact
+value would have been, once; it removes double rounding in general, where
+`QuoQuantize` removes it for one division.
 Payload propagation follows the same precedent and IEEE's recommendation.
 
 *Status:* implemented.
 The operators round once, to nearest with ties to even, quiet signalling NaNs,
 and propagate payloads and signs as described.
-The kernel implements all six rounding modes, and `QuantizeMode` and
+The kernel implements all seven rounding directions, and `Quantize` and
 `QuoQuantize` make them public.
 
 ### 5. Conversions
@@ -1432,15 +1464,15 @@ for _, item := range items {
 	// Negated comparisons reject NaN as well as out-of-range values.
 	if !(item.Price >= 0 && item.Price <= maxPrice) ||
 		!(item.Quantity >= 0 && item.Quantity <= maxQuantity) ||
-		item.Price != decimal.Quantize(item.Price, cent) ||
+		item.Price != decimal.Quantize(item.Price, cent, decimal.RoundTiesToEven) ||
 		item.Quantity != decimal.Trunc(item.Quantity) {
 		panic("invalid invoice line")
 	}
 	subtotal += item.Price * item.Quantity
 }
 taxRate := decimal128(0.0825)
-tax := decimal.Quantize(subtotal*taxRate, cent)
-total := decimal.Quantize(subtotal+tax, cent)
+tax := decimal.Quantize(subtotal*taxRate, cent, decimal.RoundTiesToEven)
+total := decimal.Quantize(subtotal+tax, cent, decimal.RoundTiesToEven)
 if decimal.IsNaN(tax) || decimal.IsInf(tax, 0) ||
 	decimal.IsNaN(total) || decimal.IsInf(total, 0) {
 	panic("invoice result is not finite")
@@ -1690,7 +1722,7 @@ holds.
 
 The implementation is a fork of the Go compiler and standard library at
 [marcelocantos/go](https://github.com/marcelocantos/go/tree/decimal), branch
-`decimal`, pinned at `c2429c435c`.
+`decimal`, pinned at `2a1088da92`.
 A [playground](https://marcelocantos.github.io/go-decimal-proposal/) built from
 that revision compiles and runs decimal programs in the browser; its checkbox
 selects experiment-off builds without changing the program.
@@ -1747,21 +1779,24 @@ Each of the following runs green.
   built on `math/big` and reports no mismatch at 10^6 cases per operation and
   width, in three operand regimes.
   CI runs it at that size on linux/amd64, and the ordinary test run uses 10^5.
-- **Conformance suite.** `TestConformance` runs 4,718 vectors over 101
+- **Conformance suite.** `TestConformance` runs 4,723 vectors over 101
   operations.
   4,535 of them were written from the package contract and the standard without
-  reading the kernel or the oracle; the 183 added with `QuoQuantize` and
-  `AwayFromZero` were written alongside the kernel change, with expected results
-  computed in exact rational arithmetic outside Go.
+  reading the kernel or the oracle; the 183 added with `QuoQuantize` and the
+  round-up direction were written alongside the kernel change, with expected
+  results computed in exact rational arithmetic outside Go, and the 5 added
+  with `Round05Up` take their results from Python's `decimal` module.
   All pass, and the oracle is held to the same vectors.
 - **Published vectors.** Cowlishaw's
   [decTest](https://speleotrove.com/decimal/dectest.html),
   [Intel](https://www.intel.com/content/www/us/en/developer/articles/tool/intel-decimal-floating-point-math-library.html)'s
   `readtest.in` and IBM Haifa's FPgen 1.02 are a local check kept out of the
   tree.
-  The kernel and `math/decimal`'s functions pass 24,484 decTest vectors, 60,049
-  Intel vectors and 34,668 FPgen vectors, 119,201 in all, with no failures.
-  Another 107,041 are skipped, each with a named reason, such as other formats,
+  The kernel and `math/decimal`'s functions pass 24,808 decTest vectors, 60,060
+  Intel vectors and 34,668 FPgen vectors, 119,536 in all at the pin, with no
+  failures; 184 of the decTest vectors round in decTest's `05up`, which
+  `Round05Up` implements.
+  Another 202,495 are skipped, each with a named reason, such as other formats,
   rounding modes the functions do not take, non-IEEE operations and named
   divergences (GDA's `power(0, 0)` is a NaN where IEEE 754-2019's is 1).
 - **Elementary functions.** `math/decimal`'s square root, powers, exponential
@@ -1794,9 +1829,9 @@ proposal, tests `decimal64` against Python's `decimal` module.
 It chooses its cases from the IEEE 754-2019 decimal64 rules, not from the
 repository's suites, and encodes operands and decodes results with its own
 formulas, comparing sign, coefficient and exponent.
-At the pin it runs 115,950 cases per target: add, subtract, multiply, divide and
-quantize in all six rounding modes, parsing with its status, and text round
-trips, 37,600 of them also through the operators or `QuantizeMode`.
+At the pin it runs 134,770 cases per target: add, subtract, multiply, divide and
+quantize in all seven rounding directions, parsing with its status, and text
+round trips, 41,360 of them also through the operators or `Quantize`.
 It finds no discrepancy natively on darwin/arm64 or under emulation on linux/386
 and on big-endian linux/s390x.
 The probe does not establish complete IEEE conformance, `decimal128` coverage,

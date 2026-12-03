@@ -23,7 +23,7 @@ func init() {
 			loop2(b, xs, ys, func(x, y decimal128) decimal128 { return decimal.FMA(x, y, y) })
 		})
 		reg("Quantize", s.Name, "fork-mathdecimal", func(b *testing.B) {
-			loop2(b, xs, q, func(x, q decimal128) decimal128 { return decimal.Quantize(x, q) })
+			loop2(b, xs, q, func(x, q decimal128) decimal128 { return decimal.Quantize(x, q, decimal.RoundTiesToEven) })
 		})
 	}
 	for _, s := range Division {
@@ -58,4 +58,4 @@ func init() {
 
 func decimalFMA(x, y, z decimal128) decimal128 { return decimal.FMA(x, y, z) }
 
-func decimalQuantize(x, y decimal128) decimal128 { return decimal.Quantize(x, y) }
+func decimalQuantize(x, y decimal128) decimal128 { return decimal.Quantize(x, y, decimal.RoundTiesToEven) }

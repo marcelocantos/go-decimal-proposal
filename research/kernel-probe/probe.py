@@ -14,9 +14,10 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(os.environ.get('KERNEL_PROBE_OUT', '.'))
-# Index i is the kernel's bid.Mode(i): ToNearestEven, ToNearestAway,
-# TowardZero, AwayFromZero, TowardNegative, TowardPositive.
-MODES = [D.ROUND_HALF_EVEN, D.ROUND_HALF_UP, D.ROUND_DOWN, D.ROUND_UP, D.ROUND_FLOOR, D.ROUND_CEILING]
+# Index i is the kernel's bid.RoundingDirection(i): RoundTiesToEven,
+# RoundTiesToAway, RoundTowardZero, RoundAwayFromZero, RoundTowardNegative,
+# RoundTowardPositive, Round05Up.
+MODES = [D.ROUND_HALF_EVEN, D.ROUND_HALF_UP, D.ROUND_DOWN, D.ROUND_UP, D.ROUND_FLOOR, D.ROUND_CEILING, D.ROUND_05UP]
 CTX = [D.Context(prec=16, Emin=-383, Emax=384, clamp=1, rounding=m, traps=[]) for m in MODES]
 
 def encode(s):
