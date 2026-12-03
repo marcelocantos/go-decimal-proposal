@@ -63,7 +63,7 @@ The sources are the original's, with these changes for the current fork:
 FORK=$HOME/go-decimal ./run.sh
 ```
 
-At fork commit `2a1088da92`, with Python 3.13.0 and libmpdec 2.5.1, in
+At fork commit `d6ca40c174`, with Python 3.13.0 and libmpdec 2.5.1, in
 seven rounding directions:
 
 | Target | Execution | Cases | Public-path checks | Failures |

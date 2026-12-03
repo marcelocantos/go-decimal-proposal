@@ -551,7 +551,7 @@ expressions.
 Each operation on typed decimal constants is rounded to the type's precision, as
 `go/types` and `cmd/compile` do for typed `float32` and `float64` constants, so
 finite nonzero results agree with the same sequence of rounded run-time
-operations when those are not fused.
+operations, which are never fused.
 Constants keep Go's restrictions: division by zero and nonfinite results are
 errors, and a constant zero has no sign and converts to positive zero, retaining
 its quantum.
@@ -643,6 +643,12 @@ computing in the format of its type argument:
   the result of rounding once (IBM's decimal hardware calls it "round to
   prepare for shorter precision").
   The first six values are `math/big.RoundingMode`'s;
+- the comparison and classification operations IEEE 754-2019 requires
+  (clauses 5.10 and 5.7.2): `TotalOrder` and `TotalOrderMag`, with
+  `TotalCompare` and `TotalCompareMag` as three-way forms for
+  `slices.SortFunc`; `Class`, which returns an `IEEE754Class`; the predicates
+  `IsFinite`, `IsZero`, `IsNormal`, `IsSubnormal`, `IsCanonical` and
+  `IsSignaling`; and the constant `Radix`;
 - `Pown`, `Rootn` and `Compound` (IEEE 754-2019 clause 9.2) and `Payload`,
   `NaNWithPayload` and `SignalingNaNWithPayload` (clause 9.7), which have no
   `math` counterpart and are an [open issue](#open-issues).
@@ -665,7 +671,12 @@ An exact result has the exponent the standard prefers: `Sqrt(2.25)` is `1.5`,
 for the sum to hold.
 A signalling NaN is invalid even where a quiet one is passed over, so
 `Pow(sNaN, 0)` is a NaN while `Pow(NaN, 0)` is 1.
-`Min` and `Max` are the built-ins.
+`min` and `max` are IEEE 754-2019's minimum and maximum (clause 9.6).
+Its other six (minimumNumber, maximumNumber and the four magnitude forms) are
+not proposed: `math` has none of them for floats, and nothing in them depends
+on the radix.
+A program can write each from `IsNaN`, `Abs`, `min` and `max`, and so chooses
+among equal values as the built-ins do.
 
 The package also provides the interchange codecs, the counterparts of
 `Float64bits`: `BID64bits`/`BID64frombits`, `BID128bits`/`BID128frombits`,
@@ -931,9 +942,18 @@ and to the examples:
 > without reducing trailing zeros.
 > Constant zero converts to positive zero.
 
-**Floating-point operators.** Extend the paragraph on fused operations:
+**Floating-point operators.** Add to the paragraph on fused operations:
 
-> This applies to both binary and decimal floating-point types.
+> Operations on decimal floating-point types are never fused:
+> each rounds its result to the type.
+
+Fusing would change the quantum as well as the value: for `x` =
+`1.000000000000001` and `z` = `1.000000000000002`, `x*x - z` rounded
+separately is zero with exponent −15, and fused it is `1E-30`.
+IEEE 754-2019 clause 10.2 also forbids using an assigned variable's wider
+precursor in place of its stored value, which fusing `t = x*y; r = t + z`
+does.
+`decimal.FMA` gives a fused result.
 
 **The zero value.** Add:
 
@@ -1021,6 +1041,7 @@ and how other decimal implementations decide the same question (C23 as in draft
 | `math/decimal` is generic over both widths | IEEE 754-2019 decimal: preferred exponents and what fits depend on the format | .NET's `IDecimalFloatingPointIeee754<T>` ◆ [Boost.Decimal](https://github.com/boostorg/decimal)'s templates ◆ C23's `<tgmath.h>` over per-width functions |
 | No complex type with decimal parts; `complex` rejects decimals | No decimal complex format exists, and the proposal adds decimal types only | C23 and TS 18661-2 define no decimal complex types |
 | `RoundingDirection` has IEEE 754-2019's names (`RoundTiesToEven`), where `math/big.RoundingMode` has its own (`ToNearestEven`); the values are `math/big`'s | IEEE 754-2019 decimal: `math/decimal` claims conformance to the standard, which defines a rounding direction for each radix (clause 4.3), and the names let a reader look each one up. `math/big` is not an IEEE implementation, gives IEEE's names in its comments, and exchanges no rounding values with `math/decimal` | C23's decimal rounding has its own macros (`FE_DEC_TONEAREST`) and `fe_dec_setround`, separate from binary's (7.6) ◆ Go packages that implement a standard use its names: `crypto/tls`'s cipher suites, `elliptic.P256`, `unicode.Lu` ◆ Against: `math/big`'s `ToNearestEven` |
+| Operations are never fused, where an implementation may fuse float operations | Quantum, and IEEE 754-2019 decimal: fusing changes a result's exponent as well as its value, and clause 10.2 forbids using an assigned variable's wider precursor | IEEE 754-2019 clause 10.4 asks for the literal meaning of the source by default ◆ GDA, Python, Java and .NET round each operation |
 | No `Type.OverflowDecimal` method yet | Temporary: an interface method cannot be absent while `GOEXPERIMENT=decimal` is off (§7); it is added when the experiment graduates | Not applicable: specific to Go's experiment mechanism |
 
 The rules below are not divergences.
@@ -1058,8 +1079,8 @@ The alternatives were a new constant kind, a far larger change to `go/constant`
 and the spec, and constants without a quantum, which would make `1.50`
 indistinguishable from `1.5` at compile time.
 Typed constants round as typed float constants do, so finite nonzero results
-agree with run time, absent fused operations, and typing a constant is how an
-author asks for that rounding.
+agree with run time, and typing a constant is how an author asks for that
+rounding.
 The spec's sentence that constant expressions are always evaluated exactly does
 not describe what the type checkers do for typed floats, so the spec change
 states the decimal rule explicitly.
@@ -1722,7 +1743,7 @@ holds.
 
 The implementation is a fork of the Go compiler and standard library at
 [marcelocantos/go](https://github.com/marcelocantos/go/tree/decimal), branch
-`decimal`, pinned at `2a1088da92`.
+`decimal`, pinned at `d6ca40c174`.
 A [playground](https://marcelocantos.github.io/go-decimal-proposal/) built from
 that revision compiles and runs decimal programs in the browser; its checkbox
 selects experiment-off builds without changing the program.

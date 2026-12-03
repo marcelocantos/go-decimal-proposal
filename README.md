@@ -903,8 +903,7 @@ Typed decimal constant expressions are constant expressions.
 Each operation on typed decimal constants is rounded to the type's precision,
 as `go/types` and `cmd/compile` do for typed `float32` and `float64` constants,
 so finite nonzero results are intended to agree with the same sequence
-of rounded run-time operations when those are not fused (the specification
-lets an implementation fuse decimal operations as it does float ones). Constants retain Go's restrictions:
+of rounded run-time operations, which are never fused. Constants retain Go's restrictions:
 division by zero and nonfinite results are errors, and a constant zero
 converts to positive zero. Run-time IEEE operations can instead produce
 NaN, infinity or negative zero. Quantum is retained for constant zero,
@@ -1048,6 +1047,15 @@ The package also has the operations of IEEE 754-2019 beyond arithmetic:
 `Sqrt`, `Ldexp`, `Logb`, `Ilogb` and `Nextafter` (clauses 5.4.1, 5.3.3
 and 5.3.1, which the standard requires), and `Exp`, `Log`, `Log10`, `Pow`,
 `Pown`, `Rootn` and `Compound` (clause 9.2).
+It has the comparison and classification operations the standard requires
+(clauses 5.10 and 5.7.2): `TotalOrder` and `TotalOrderMag`, with
+`TotalCompare` and `TotalCompareMag` for `slices.SortFunc`, `Class`, the
+predicates `IsFinite`, `IsZero`, `IsNormal`, `IsSubnormal`, `IsCanonical` and
+`IsSignaling`, and the constant `Radix`.
+`min` and `max` are IEEE 754-2019's minimum and maximum (clause 9.6). Its
+other six (minimumNumber, maximumNumber and the four magnitude forms) are not
+proposed: `math` has none of them for floats, nothing in them depends on the
+radix, and a program can write each from `IsNaN`, `Abs`, `min` and `max`.
 Each function with a `math` counterpart takes its name, argument order and
 special cases: `Ldexp(frac, exp)` is frac × 10^exp, IEEE's scaleB in the
 format's radix, as `math.Ldexp` is frac × 2^exp; `Logb` returns the decimal
@@ -1286,9 +1294,16 @@ and to the examples table:
 > uses the exponent required by precision and range, without reducing
 > trailing zeros. Constant zero converts to positive zero.
 
-**Floating-point operators.** Extend the paragraph on fused operations:
+**Floating-point operators.** Add to the paragraph on fused operations:
 
-> This applies to both binary and decimal floating-point types.
+> Operations on decimal floating-point types are never fused:
+> each rounds its result to the type.
+
+Fusing would change the quantum as well as the value (`x*x - z` is zero with
+exponent −15 rounded separately and `1E-30` fused, for `x` =
+`1.000000000000001` and `z` = `1.000000000000002`), and IEEE 754-2019 clause
+10.2 forbids using an assigned variable's wider precursor in place of its
+stored value. `decimal.FMA` gives a fused result.
 
 **The zero value.** Add to the section on the zero value:
 
@@ -1393,7 +1408,7 @@ floats' treatment of `-0` and `+0` to every cohort.
    Untyped constants are unaffected, so typing a constant is how an author
    asks for the rounding that run-time code would do.
    Reason: finite nonzero results should agree with the same sequence of
-   rounded run-time operations, absent fused operations. Constant zero signs, division by zero and
+   rounded run-time operations. Constant zero signs, division by zero and
    nonfinite results have the exceptions stated in [Constants](#constants).
    The spec's sentence that constant expressions are always evaluated exactly
    does not describe what those type checkers do for typed floats,
@@ -2054,14 +2069,14 @@ at [marcelocantos/go (decimal branch)](https://github.com/marcelocantos/go/tree/
 A [live playground](https://marcelocantos.github.io/go-decimal-proposal/)
 compiles and runs it in the browser, with no server involved.
 The playground bundle is built from the revision in
-[`toolchain.lock`](toolchain.lock), 2a1088da92: the UBD `decimal128` kernel,
+[`toolchain.lock`](toolchain.lock), d6ca40c174: the UBD `decimal128` kernel,
 one 128-bit kernel on every target, and the tuned `decimal64` operators (see
 [Performance](#performance)), text, parsing, formats and `min`/`max` that
 follow the float precedent, with no hexadecimal output, explicit BID and DPD
 codecs, the square root, powers, exponential and logarithms of
 `math/decimal`, its fixed-scale operations (`QuoQuantize`, `Decompose`,
 `Compose` and the `RoundAwayFromZero` direction), IEEE 754-2019's total order, class and
-predicates (`TotalOrder`, `TotalCompare`, `Class`, `IsCanonical` and the rest),
+predicates (`TotalOrder`, `TotalCompare`, `Class`, `IsCanonical`, `IsSignaling` and the rest),
 the conditionally compiled public API, constant quotients that keep
 IEEE 754's preferred quantum, IEEE 754-2019's names for the rounding
 directions, with `Round05Up` and a direction at every `Quantize`, and the fix
@@ -2074,7 +2089,7 @@ The page's footer identifies the revision running in that deployment.
 The prototype changes the kernel, compiler, runtime and standard library.
 Earlier drafts gave inconsistent file and line counts. They are omitted here
 rather than treated as measures of completeness or maintenance cost.
-At the pinned revision, 2a1088da92, `all.bash` passes on darwin/arm64 with
+At the pinned revision, d6ca40c174, `all.bash` passes on darwin/arm64 with
 decimal off and with it on, which includes the API checks for both surfaces.
 The decimal suites also pass under POWER emulation, and the browser
 playground journey passes.
@@ -2316,7 +2331,7 @@ suites, and encodes operands and decodes results with its own formulas.
 "Independent" means a different model from the one that wrote the kernel;
 no person wrote or reviewed it.
 
-At the pin, 2a1088da92, it runs 134,770 cases per target (add, subtract,
+At the pin, d6ca40c174, it runs 134,770 cases per target (add, subtract,
 multiply, divide and quantize in all seven rounding directions, parsing with
 its status, and text round trips), 41,360 of them also through the operators
 or `Quantize`; `Round05Up` is checked against Python's `ROUND_05UP`. It finds no discrepancy natively on darwin/arm64 or under
@@ -2422,13 +2437,15 @@ implementation. The pin 5032fd7754 added `QuoQuantize`, `Decompose`,
 `math/decimal`.
 `QuoQuantize` takes about 7 ns for `decimal64` and 12 ns for `decimal128` on
 darwin/arm64; the existing rows were not re-measured.
-The current pin, 2a1088da92, replaces `decimal128`'s arithmetic with the UBD
+The current pin, d6ca40c174, replaces `decimal128`'s arithmetic with the UBD
 kernel (marcelocantos/go#1, #7 and #8), makes compact inline code the default
 for both types (`-d=decimalinline=2`), adds IEEE 754-2019's total order, class
 and predicates, removes hexadecimal output and the `Native` bits functions,
 retakes the linux/amd64 benchmark baseline, keeps the preferred quantum
 for constant quotients with no finite decimal expansion, which changes no
-run-time code, and renames the rounding directions and adds `Round05Up`. The figures below
+run-time code, renames the rounding directions and adds `Round05Up`, adds
+`IsSignaling`, and specifies that decimal operations are never fused, which
+the compiler already did not do. The figures below
 predate those changes and have not been remeasured at this pin.
 
 The tables below were measured at the pins they name. In outline:
