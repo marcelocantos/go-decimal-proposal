@@ -1,7 +1,7 @@
 # Performance of the built-in decimal types
 
 **The figures below predate the current pin,
-[5cb2444e6a](https://github.com/marcelocantos/go/commit/5cb2444e6a), and
+[2a1088da92](https://github.com/marcelocantos/go/commit/2a1088da92), and
 have not been remeasured at it.** The fork's linux/amd64 benchmark baseline
 was retaken at dd4b0c18d6; the figures here were not. Since 2026-11-22 `decimal128` is stored as
 UBD and computed by the UBD kernel (marcelocantos/go#1, #7 and #8), where
@@ -867,7 +867,7 @@ no stone left unturned.
 | 11-15 | 6262f481d3 | The float precedent: text thresholds, parsing, `FormatFloat`'s formats and bit sizes, `'x'` and `%x` with a table-based fast path, `min`/`max` by totalOrder, one gob wire type, `reflect` `Bits` and `OverflowDecimal`, `math`'s names | No arithmetic changed; cohort `min`/`max` +2.5 ns; `FormatDecimal`/`ParseDecimal` at bitSize 64 +3 ns; `'x'` at precision −1 90–185 ns; pin moved |
 | 11-15 | ccc8ddcdac | The stored-bits functions move from `math` to `math/decimal` as `Native64bits` and its siblings | No implementation changed |
 | 11-16 | c4cd3b35f6 (pinned as 5032fd7754) | `AwayFromZero`, `QuoQuantize` (division rounded once to a quantum), `Decompose` and `Compose` | `QuoQuantize` 7.0 ns for `decimal64` and 12–13 ns for `decimal128` on darwin/arm64, 17 and 25 ns on the CI runner; no allocation; existing rows not re-measured; pin moved |
-| 11-22 to 12-02 | 5cb2444e6a | `decimal128` stored as UBD and computed by the UBD kernel (marcelocantos/go#1, #7, #8); compact inline code by default; IEEE 754-2019 total order, class and predicates; no hexadecimal output; the `Native` bits functions removed; the linux/amd64 baseline retaken; constant quotients with no finite decimal expansion keep their preferred quantum; IEEE 754-2019's rounding-direction names, `Round05Up`, and a direction at every `Quantize` | Not remeasured here |
+| 11-22 to 12-03 | 2a1088da92 | `decimal128` stored as UBD and computed by the UBD kernel (marcelocantos/go#1, #7, #8); compact inline code by default; IEEE 754-2019 total order, class and predicates; no hexadecimal output; the `Native` bits functions removed; the linux/amd64 baseline retaken; constant quotients with no finite decimal expansion keep their preferred quantum; IEEE 754-2019's rounding-direction names, `Round05Up` (rounded to odd in a conversion to binary), and a direction at every `Quantize` | Not remeasured here |
 
 The individual commits, 138 of them, are on the fork's
 [`perf/t13-final`](https://github.com/marcelocantos/go/commits/perf/t13-final)

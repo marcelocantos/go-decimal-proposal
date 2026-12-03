@@ -2054,7 +2054,7 @@ at [marcelocantos/go (decimal branch)](https://github.com/marcelocantos/go/tree/
 A [live playground](https://marcelocantos.github.io/go-decimal-proposal/)
 compiles and runs it in the browser, with no server involved.
 The playground bundle is built from the revision in
-[`toolchain.lock`](toolchain.lock), 5cb2444e6a: the UBD `decimal128` kernel,
+[`toolchain.lock`](toolchain.lock), 2a1088da92: the UBD `decimal128` kernel,
 one 128-bit kernel on every target, and the tuned `decimal64` operators (see
 [Performance](#performance)), text, parsing, formats and `min`/`max` that
 follow the float precedent, with no hexadecimal output, explicit BID and DPD
@@ -2074,7 +2074,7 @@ The page's footer identifies the revision running in that deployment.
 The prototype changes the kernel, compiler, runtime and standard library.
 Earlier drafts gave inconsistent file and line counts. They are omitted here
 rather than treated as measures of completeness or maintenance cost.
-At the pinned revision, 5cb2444e6a, `all.bash` passes on darwin/arm64 with
+At the pinned revision, 2a1088da92, `all.bash` passes on darwin/arm64 with
 decimal off and with it on, which includes the API checks for both surfaces.
 The decimal suites also pass under POWER emulation, and the browser
 playground journey passes.
@@ -2316,7 +2316,7 @@ suites, and encodes operands and decodes results with its own formulas.
 "Independent" means a different model from the one that wrote the kernel;
 no person wrote or reviewed it.
 
-At the pin, 5cb2444e6a, it runs 134,770 cases per target (add, subtract,
+At the pin, 2a1088da92, it runs 134,770 cases per target (add, subtract,
 multiply, divide and quantize in all seven rounding directions, parsing with
 its status, and text round trips), 41,360 of them also through the operators
 or `Quantize`; `Round05Up` is checked against Python's `ROUND_05UP`. It finds no discrepancy natively on darwin/arm64 or under
@@ -2422,7 +2422,7 @@ implementation. The pin 5032fd7754 added `QuoQuantize`, `Decompose`,
 `math/decimal`.
 `QuoQuantize` takes about 7 ns for `decimal64` and 12 ns for `decimal128` on
 darwin/arm64; the existing rows were not re-measured.
-The current pin, 5cb2444e6a, replaces `decimal128`'s arithmetic with the UBD
+The current pin, 2a1088da92, replaces `decimal128`'s arithmetic with the UBD
 kernel (marcelocantos/go#1, #7 and #8), makes compact inline code the default
 for both types (`-d=decimalinline=2`), adds IEEE 754-2019's total order, class
 and predicates, removes hexadecimal output and the `Native` bits functions,
