@@ -2071,6 +2071,6 @@ and wrote its kernel in `internal/bid`, the compiler's `decimal128` fast paths
 and the conversions in the runtime and `strconv`
 ([UBD in a Compiler](https://migueldecimal128.github.io/decimal128-www/whitepapers/ubd-go.html),
 [marcelocantos/go#1](https://github.com/marcelocantos/go/pull/1)).
-Their library [decimal128-go](https://github.com/migueldecimal128/decimal128-go)
-and their Go port of the UW-Madison decimal application benchmarks are the
+His library [decimal128-go](https://github.com/migueldecimal128/decimal128-go)
+and his Go port of the UW-Madison decimal application benchmarks are the
 comparison points for the prototype's performance figures.
