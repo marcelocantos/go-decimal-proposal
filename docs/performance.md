@@ -1,12 +1,20 @@
 # Performance of the built-in decimal types
 
 **The figures below predate the current pin,
-[d6ca40c174](https://github.com/marcelocantos/go/commit/d6ca40c174), and
-have not been remeasured at it.** The fork's linux/amd64 benchmark baseline
-was retaken at dd4b0c18d6; the figures here were not. Since 2026-11-22 `decimal128` is stored as
-UBD and computed by the UBD kernel (marcelocantos/go#1, #7 and #8), where
-the figures were measured on the earlier BID kernel, and compact inline code
-(`-d=decimalinline=2`) is now the default for both types.
+[d6ca40c174](https://github.com/marcelocantos/go/commit/d6ca40c174).** They
+are the record of the BID kernel's tuning, and stay as measured. Since
+2026-11-22 `decimal128` is stored as UBD and computed by the UBD kernel
+(marcelocantos/go#1, #7 and #8), and compact inline code
+(`-d=decimalinline=2`) is the default for both types. The kernel, the
+comparison with other implementations, `decimal64` beside `float64`, the
+elementary functions and the application benchmarks were remeasured at
+d6ca40c174 on 2026-12-04: the figures are in the
+[README's Performance section](../README.md#performance), and the raw
+results are the files named `*-d6ca40c174*` in
+[`research/perf-compare/results`](../research/perf-compare/results) and
+[`research/perf-d64/results`](../research/perf-d64/results). The fork's
+linux/amd64 benchmark baseline was retaken at dd4b0c18d6; the figures here
+were not.
 
 State at the fork's `decimal` branch on 2026-11-16. The playground is
 pinned to

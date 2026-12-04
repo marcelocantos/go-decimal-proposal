@@ -1,0 +1,87 @@
+before: 15:53  up 19 days, 15:29, 1 user, load averages: 5.53 5.81 9.00
+during: 15:53  up 19 days, 15:29, 1 user, load averages: 5.53 5.81 9.00
+attempt 1 start: 15:53  up 19 days, 15:29, 1 user, load averages: 5.53 5.81 9.00
+during: 15:53  up 19 days, 15:29, 1 user, load averages: 5.30 5.72 8.86
+attempt 1 rejected: float64 rows 41, geomean ratio 1.775, rows >1.20: 35: 15:54  up 19 days, 15:30, 1 user, load averages: 5.03 5.61 8.73
+during: 15:54  up 19 days, 15:30, 1 user, load averages: 4.79 5.55 8.69
+attempt 2 start: 15:54  up 19 days, 15:30, 1 user, load averages: 4.25 5.36 8.53
+during: 15:54  up 19 days, 15:30, 1 user, load averages: 4.23 5.34 8.50
+during: 15:55  up 19 days, 15:31, 1 user, load averages: 4.16 5.21 8.34
+attempt 2 rejected: float64 rows 41, geomean ratio 1.303, rows >1.20: 17: 15:55  up 19 days, 15:31, 1 user, load averages: 4.30 5.20 8.30
+during: 15:55  up 19 days, 15:31, 1 user, load averages: 4.25 5.13 8.20
+attempt 3 start: 15:56  up 19 days, 15:32, 1 user, load averages: 4.05 5.06 8.14
+during: 15:56  up 19 days, 15:32, 1 user, load averages: 4.09 5.00 8.05
+attempt 3 rejected: float64 rows 41, geomean ratio 1.231, rows >1.20: 19: 15:56  up 19 days, 15:32, 1 user, load averages: 4.22 4.97 7.97
+during: 15:56  up 19 days, 15:32, 1 user, load averages: 4.26 4.95 7.93
+attempt 4 start: 15:57  up 19 days, 15:33, 1 user, load averages: 4.52 4.97 7.86
+during: 15:57  up 19 days, 15:33, 1 user, load averages: 5.04 5.07 7.86
+attempt 4 kept (1): float64 rows 41, geomean ratio 1.037, rows >1.20: 0: 15:57  up 19 days, 15:33, 1 user, load averages: 5.75 5.25 7.83
+attempt 5 start: 15:57  up 19 days, 15:33, 1 user, load averages: 5.75 5.25 7.83
+during: 15:57  up 19 days, 15:33, 1 user, load averages: 5.75 5.25 7.83
+during: 15:58  up 19 days, 15:34, 1 user, load averages: 7.31 5.62 7.87
+attempt 5 kept (2): float64 rows 41, geomean ratio 1.027, rows >1.20: 0: 15:58  up 19 days, 15:34, 1 user, load averages: 7.20 5.62 7.86
+attempt 6 start: 15:58  up 19 days, 15:34, 1 user, load averages: 7.20 5.62 7.86
+during: 15:58  up 19 days, 15:34, 1 user, load averages: 6.89 5.68 7.82
+attempt 6 kept (3): float64 rows 41, geomean ratio 1.036, rows >1.20: 1: 15:59  up 19 days, 15:35, 1 user, load averages: 6.82 5.71 7.80
+attempt 7 start: 15:59  up 19 days, 15:35, 1 user, load averages: 6.82 5.71 7.80
+during: 15:59  up 19 days, 15:35, 1 user, load averages: 6.86 5.78 7.78
+attempt 7 kept (4): float64 rows 41, geomean ratio 1.032, rows >1.20: 0: 15:59  up 19 days, 15:35, 1 user, load averages: 6.74 5.81 7.75
+attempt 8 start: 15:59  up 19 days, 15:35, 1 user, load averages: 6.74 5.81 7.75
+during: 15:59  up 19 days, 15:35, 1 user, load averages: 6.57 5.81 7.72
+attempt 8 kept (5): float64 rows 41, geomean ratio 1.033, rows >1.20: 0: 16:00  up 19 days, 15:36, 1 user, load averages: 6.37 5.81 7.67
+attempt 9 start: 16:00  up 19 days, 15:36, 1 user, load averages: 6.37 5.81 7.67
+during: 16:00  up 19 days, 15:36, 1 user, load averages: 6.63 5.88 7.68
+during: 16:00  up 19 days, 15:36, 1 user, load averages: 7.47 6.16 7.71
+attempt 9 rejected: float64 rows 41, geomean ratio 1.292, rows >1.20: 22: 16:00  up 19 days, 15:37, 1 user, load averages: 7.84 6.26 7.74
+during: 16:01  up 19 days, 15:37, 1 user, load averages: 7.02 6.20 7.68
+attempt 10 start: 16:01  up 19 days, 15:37, 1 user, load averages: 6.94 6.20 7.67
+during: 16:01  up 19 days, 15:38, 1 user, load averages: 6.75 6.21 7.63
+attempt 10 rejected: float64 rows 41, geomean ratio 1.329, rows >1.20: 23: 16:02  up 19 days, 15:38, 1 user, load averages: 7.00 6.31 7.62
+during: 16:02  up 19 days, 15:38, 1 user, load averages: 6.76 6.27 7.60
+attempt 11 start: 16:02  up 19 days, 15:38, 1 user, load averages: 6.20 6.17 7.52
+during: 16:02  up 19 days, 15:39, 1 user, load averages: 6.34 6.20 7.52
+during: 16:03  up 19 days, 15:39, 1 user, load averages: 6.95 6.39 7.54
+attempt 11 rejected: float64 rows 41, geomean ratio 1.296, rows >1.20: 18: 16:03  up 19 days, 15:39, 1 user, load averages: 6.88 6.38 7.53
+during: 16:03  up 19 days, 15:40, 1 user, load averages: 7.54 6.59 7.57
+attempt 12 start: 16:04  up 19 days, 15:40, 1 user, load averages: 7.09 6.51 7.54
+during: 16:04  up 19 days, 15:40, 1 user, load averages: 6.87 6.50 7.51
+attempt 12 rejected: float64 rows 41, geomean ratio 1.364, rows >1.20: 26: 16:04  up 19 days, 15:40, 1 user, load averages: 7.69 6.72 7.55
+during: 16:04  up 19 days, 15:41, 1 user, load averages: 7.32 6.66 7.53
+attempt 13 start: 16:05  up 19 days, 15:41, 1 user, load averages: 6.50 6.52 7.45
+during: 16:05  up 19 days, 15:41, 1 user, load averages: 6.30 6.48 7.43
+during: 16:05  up 19 days, 15:42, 1 user, load averages: 6.57 6.55 7.43
+attempt 13 rejected: float64 rows 41, geomean ratio 1.274, rows >1.20: 23: 16:06  up 19 days, 15:42, 1 user, load averages: 6.42 6.53 7.40
+during: 16:06  up 19 days, 15:42, 1 user, load averages: 5.60 6.34 7.32
+attempt 14 start: 16:06  up 19 days, 15:42, 1 user, load averages: 5.18 6.21 7.25
+during: 16:06  up 19 days, 15:43, 1 user, load averages: 5.30 6.18 7.22
+attempt 14 rejected: float64 rows 41, geomean ratio 1.267, rows >1.20: 22: 16:07  up 19 days, 15:43, 1 user, load averages: 5.12 6.07 7.15
+during: 16:07  up 19 days, 15:43, 1 user, load averages: 5.27 6.08 7.15
+attempt 15 start: 16:07  up 19 days, 15:43, 1 user, load averages: 6.10 6.17 7.15
+during: 16:07  up 19 days, 15:44, 1 user, load averages: 7.30 6.41 7.23
+during: 16:08  up 19 days, 15:44, 1 user, load averages: 6.59 6.34 7.17
+attempt 15 rejected: float64 rows 41, geomean ratio 1.306, rows >1.20: 23: 16:08  up 19 days, 15:44, 1 user, load averages: 6.42 6.31 7.15
+during: 16:08  up 19 days, 15:45, 1 user, load averages: 6.68 6.37 7.15
+attempt 16 start: 16:09  up 19 days, 15:45, 1 user, load averages: 7.08 6.47 7.18
+during: 16:09  up 19 days, 15:45, 1 user, load averages: 7.10 6.53 7.19
+attempt 16 rejected: float64 rows 41, geomean ratio 1.237, rows >1.20: 19: 16:09  up 19 days, 15:45, 1 user, load averages: 5.61 6.23 7.06
+during: 16:09  up 19 days, 15:46, 1 user, load averages: 5.32 6.16 7.03
+attempt 17 start: 16:10  up 19 days, 15:46, 1 user, load averages: 4.55 5.92 6.92
+during: 16:10  up 19 days, 15:46, 1 user, load averages: 4.43 5.87 6.89
+during: 16:10  up 19 days, 15:47, 1 user, load averages: 3.80 5.58 6.75
+attempt 17 rejected: float64 rows 41, geomean ratio 1.253, rows >1.20: 19: 16:11  up 19 days, 15:47, 1 user, load averages: 4.07 5.57 6.74
+during: 16:11  up 19 days, 15:47, 1 user, load averages: 3.73 5.41 6.65
+attempt 18 start: 16:11  up 19 days, 15:47, 1 user, load averages: 3.77 5.36 6.62
+during: 16:11  up 19 days, 15:48, 1 user, load averages: 3.76 5.25 6.55
+attempt 18 rejected: float64 rows 41, geomean ratio 1.066, rows >1.20: 3: 16:12  up 19 days, 15:48, 1 user, load averages: 3.89 5.21 6.51
+during: 16:12  up 19 days, 15:48, 1 user, load averages: 4.05 5.18 6.48
+attempt 19 start: 16:12  up 19 days, 15:48, 1 user, load averages: 3.90 5.09 6.42
+during: 16:12  up 19 days, 15:49, 1 user, load averages: 3.93 5.04 6.38
+attempt 19 kept (6): float64 rows 41, geomean ratio 1.033, rows >1.20: 0: 16:13  up 19 days, 15:49, 1 user, load averages: 4.19 5.00 6.32
+attempt 20 start: 16:13  up 19 days, 15:49, 1 user, load averages: 4.19 5.00 6.32
+during: 16:13  up 19 days, 15:49, 1 user, load averages: 4.09 4.97 6.30
+during: 16:13  up 19 days, 15:50, 1 user, load averages: 3.58 4.76 6.18
+attempt 20 kept (7): float64 rows 41, geomean ratio 1.035, rows >1.20: 0: 16:13  up 19 days, 15:50, 1 user, load averages: 3.58 4.76 6.18
+attempt 21 start: 16:13  up 19 days, 15:50, 1 user, load averages: 3.58 4.76 6.18
+during: 16:14  up 19 days, 15:50, 1 user, load averages: 4.22 4.81 6.15
+attempt 21 kept (8): float64 rows 41, geomean ratio 1.036, rows >1.20: 0: 16:14  up 19 days, 15:50, 1 user, load averages: 4.20 4.80 6.14
+after: 16:14  up 19 days, 15:50, 1 user, load averages: 4.20 4.80 6.14 kept=8

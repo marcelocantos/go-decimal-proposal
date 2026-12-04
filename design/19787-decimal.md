@@ -4,7 +4,7 @@ Author: Marcelo Cantos
 
 Original proposal: Mura Li ([@typeless](https://github.com/typeless))
 
-Last updated: 2026-11-16
+Last updated: 2026-12-04
 
 Discussion at https://go.dev/issue/19787.
 
@@ -49,7 +49,7 @@ That is not a certificate of complete IEEE conformance;
 [Implementation](#implementation) separates what is verified from what remains.
 
 This document and the fork were produced largely with agentic AI.
-The fork adds about 34,000 lines of non-test code, which have not had detailed
+The fork adds about 37,000 lines of non-test code, which have not had detailed
 human review ([AI-assisted provenance](#ai-assisted-provenance)).
 
 ## Background
@@ -376,15 +376,41 @@ Commenters on [#19787](https://go.dev/issue/19787) suggested adding only
 This proposal adds both.
 `decimal64` is one word and `decimal128` two, and for applications holding
 millions of values, such as market data feeds and database columns, the factor
-of two in storage may matter; workload measurements are needed to show whether
-it justifies both widths.
+of two in storage may matter.
 Go provides both `float32` and `float64`, and both decimal widths follow the
 same pattern.
-One kernel template generates both widths, and the compiler, runtime and
-standard library handle both through the same code paths, though each width
-still needs its own boundary tests, ABI support and public API coverage.
+The compiler, runtime and standard library handle both widths through the same
+code paths, though each has its own kernel in `internal/bid` and still needs its
+own boundary tests, ABI support and public API coverage.
 `decimal32` is not proposed: its seven digits are too few for most applications,
 and no workload case for it has been made.
+
+MiguelDecimal128 has measured the performance case for `decimal64`
+([go-decimal-proposal#48](https://github.com/marcelocantos/go-decimal-proposal/issues/48)).
+Five application programs, the UW-Madison decimal benchmarks and Cowlishaw's
+telco, ran as one Go program at either width on an Apple M3 Pro and an Intel
+Core i9.
+`decimal64` was faster on one program (3–5%), level on two and slower on two
+(10–31%).
+As a geometric mean over the programs it took 6–7% longer than `decimal128`
+stored as BID, and 5–15% longer than `decimal128` stored as UBD, depending on
+how much of that was compiled inline.
+In the toolchain measured, formatting widened a `decimal64` to `decimal128`
+first, which accounts for part of the gap.
+In microbenchmarks the narrower width won clearly only on random lookups whose
+table fitted a cache level at 8 bytes per value and not at 16, by up to three
+times; sequential loops and sorting were level or favoured `decimal128`.
+None of the five programs works on large in-memory columns, the case named
+above.
+MiguelDecimal128 concludes that the measurements do not support the performance
+argument for `decimal64`, and suggests that the first release provide
+`decimal128` with conversions to and from the decimal32 and decimal64
+interchange encodings for compact storage, and add `decimal64` when a measured
+workload needs it: a released type cannot be withdrawn, and an omitted one can
+be added later.
+This proposal keeps both widths, because both are implemented and removing one
+is the easier change if the review prefers `decimal128` alone; the question is
+an [open issue](#open-issues).
 
 ### Quantum
 
@@ -1226,14 +1252,15 @@ decimal type or a type parameter, through the kernel.
 
 **Both `decimal64` and `decimal128`; no `decimal32`.**
 
-*Reason:* see [Two widths](#two-widths).
-A shared kernel reduces duplicated implementation, but each width still needs
-its own boundary and integration evidence.
+*Reason:* see [Two widths](#two-widths), which also gives the application
+measurements of [#48](https://github.com/marcelocantos/go-decimal-proposal/issues/48),
+in which `decimal64` was slower than `decimal128` on average.
+Each width needs its own boundary and integration evidence.
 
 *Status:* implemented.
-Both widths use `internal/bid`, generated from one template, a form chosen by a
-measured spike recorded in the package documentation.
-That sharing does not establish `decimal128` conformance from `decimal64` tests.
+Both widths are in `internal/bid`: `decimal64`'s arithmetic is generated from
+width-generic templates and works on BID, and `decimal128`'s is the UBD kernel.
+Neither width's tests establish the other's conformance.
 
 ### 7. Rollout
 
@@ -1731,8 +1758,11 @@ sends decimals by gob must upgrade its readers first.
 
 **Cost to programs that do not use decimals.** No decimal arithmetic cost is
 intended for them, and broad regressions have not been measured.
-Code size changes: a program that imports `fmt` links about 18 KB of
-`internal/bid` on darwin/arm64.
+Code size changes: a program that imports `fmt` links 63,456 bytes of
+`internal/bid` on darwin/arm64, with the experiment on or off, because `fmt` and
+`strconv` format decimals through it.
+40,000 bytes of that are the table of four-digit strings that formatting uses;
+15,840 are code.
 Compile-time cost has not been measured; export data carries each floating-point
 constant's quantum, a small integer beside the exact value `go/constant` already
 holds.
@@ -1751,8 +1781,8 @@ The fork exists to run the playground and to make questions about the design
 concrete.
 It is a prototype, not a finished contribution: if the proposal is accepted, it
 is the starting point for the series of CLs described in [Plan](#plan).
-Against its upstream merge base it changes 419 files, adding 34,285 lines of
-non-test code and 51,427 lines of tests.
+Against its upstream merge base, `5be815fece`, it changes 448 files, adding
+36,799 lines outside tests and 55,276 lines of tests.
 It changes:
 
 - **The compiler.** The types are added to `cmd/compile/internal/types`,
@@ -1840,8 +1870,9 @@ Each of the following runs green.
   emulation, and the browser playground journey.
   CI also runs the kernel's tests under `GOARCH=386` and the kernel, `strconv`,
   `fmt` and `math` tests under js/wasm.
-  At the earlier published revision `32c1829380`, `go build std` succeeded for
-  linux/386, linux/arm, linux/s390x, windows/amd64 and js/wasm.
+  At the pin, `go build std` succeeds with the experiment on and off for
+  linux/386, linux/arm, linux/amd64, linux/ppc64le, linux/riscv64,
+  linux/s390x, windows/amd64, windows/arm64, js/wasm and wasip1/wasm.
 
 A [separate
 probe](https://github.com/marcelocantos/go-decimal-proposal/tree/master/research/kernel-probe),
@@ -1863,14 +1894,18 @@ hardware behaviour or performance.
 
 There is no hand-written assembly.
 The kernel is Go, and the compiler generates the inline fast paths.
-Unless stated otherwise, the figures are from one Apple M4 Max (darwin/arm64),
-each the median of 12 rounds that interleave the things compared.
-The kernel's benchmark baseline puts addition and multiplication at about 6 ns
-for `decimal64` and 6–7 ns for `decimal128`, against about 1 ns for `float64` in
-the same loop, and word-sized operands take under 2 ns through the operators; on
-money amounts `decimal64` `+` takes 0.55 ns against `float64`'s 0.44.
-Those two are the inline fast paths for small coefficients.
-`math/decimal`'s elementary functions take 0.25 to 3.3 µs on the measured
+Unless stated otherwise, the figures are from one Apple M4 Max (darwin/arm64)
+at the prototype's pin, each the median of 8 to 12 rounds that interleave the
+things compared.
+Through the operators, two 34-digit `decimal128` values add in 6.6 ns and
+multiply in 8.7; the kernel adds two `decimal64` values in 5.0 ns and
+multiplies them in 3.7, against about 1 ns for `float64` in the same loop.
+On money amounts `+` takes 0.61 ns for `decimal128` and 0.57 ns for `decimal64`,
+against `float64`'s 0.46; those are the inline fast paths for small
+coefficients.
+On operands drawn at random, which the branch predictor cannot learn,
+`decimal128` addition of amounts takes 6.4 ns, and of 34-digit values 11.8.
+`math/decimal`'s elementary functions take 0.26 to 3.4 µs on the measured
 operands and do not allocate on them.
 No arithmetic operator allocates.
 The figures, the comparison with other implementations and the application
@@ -1929,19 +1964,29 @@ The independent review of 2026-10-27 and the review of the rewritten kernel on
 b7cc5d04b8, no wrong value, no wrong flag and no reachable panic, were done by
 AI models, not by people.
 That review predates much of today's kernel: since b7cc5d04b8, `internal/bid`
-has gained 13,605 and lost 1,328 lines of non-test code, and the elementary
-functions in `internal/decimal`, 3,096 lines, were written.
+has gained 15,445 and lost 4,817 lines of non-test code, and `internal/decimal`,
+3,399 lines that hold the elementary functions, was written.
+Of the lines added to `internal/bid`, 6,043 are the UBD kernel that
+MiguelDecimal128 contributed
+([marcelocantos/go#1](https://github.com/marcelocantos/go/pull/1), #7 and #8).
 Help from the community is welcome.
 
 ## Open issues
 
-1. **`math` functions without a decimal version.** `Modf`, `Frexp`, `Cbrt`,
+1. **Widths.** The application measurements in [Two widths](#two-widths) found
+   `decimal64` slower than `decimal128` on average, and its storage advantage
+   confined to working sets that fit a cache only at 8 bytes per value.
+   The proposal keeps both widths.
+   The alternative is `decimal128` alone in the first release, with
+   `math/decimal` conversions between it and the decimal32 and decimal64
+   interchange encodings, and `decimal64` added later if a workload needs it.
+2. **`math` functions without a decimal version.** `Modf`, `Frexp`, `Cbrt`,
    `Hypot`, `Log1p`, `Expm1`, `Log2`, `Exp2`, `Pow10` and the trigonometric and
    special functions have no `math/decimal` counterpart.
    Which of them the proposal adds is a decision for the proposal: under the
    governing rule, a function `math` has is a candidate unless a reason (such as
    the radix, for `Frexp`'s power of two) says otherwise.
-2. **Decimal-only functions in `math/decimal`.** `Pown`, `Rootn` and `Compound`
+3. **Decimal-only functions in `math/decimal`.** `Pown`, `Rootn` and `Compound`
    (IEEE 754-2019 clause 9.2) and `Payload`, `NaNWithPayload` and
    `SignalingNaNWithPayload` (clause 9.7) are recommended operations that do not
    depend on the radix, and `math` offers none of them for floats.
@@ -1950,14 +1995,14 @@ Help from the community is welcome.
    whether a decimal workload (compound interest is the case made for
    `Compound`) is a good reason to give decimals what floats lack, or whether
    they belong to a separate proposal that would add them for both.
-3. **NaN payloads outside arithmetic.** Operators propagate payloads and signs
+4. **NaN payloads outside arithmetic.** Operators propagate payloads and signs
    (design decision 4): on darwin/arm64 a `decimal64` NaN keeps payload `0x123`
    through `x + 1`, as a `float64` NaN does.
    Open: whether conversions between binary and decimal, `strconv` and `fmt`
    should carry payloads too, and whether totalOrder should order NaNs by
    payload and signalling bit, as IEEE 754-2008's clause 5.10 required; IEEE
    754-2019 relaxed the ordering of NaNs.
-4. **Bounded JSON number decoding.** `decimal128` represents exactly only values
+5. **Bounded JSON number decoding.** `decimal128` represents exactly only values
    within its 34-digit coefficient and exponent limits, and a valid JSON number
    can exceed either.
    The kernel probe's first run decoded `10000000000000000000000000000000001`
@@ -1968,16 +2013,16 @@ Help from the community is welcome.
    change is proposed.
    Applications that need arbitrary JSON numeric text to survive must keep it,
    for example with `json.Number`.
-5. **`encoding/json/v2`.** The fork adds decimal marshalers and unmarshalers to
+6. **`encoding/json/v2`.** The fork adds decimal marshalers and unmarshalers to
    `encoding/json/v2` and makes `v2_inject.go` treat the decimal kinds as
    numeric.
    `encoding/json/v2` has no decimal tests of its own; `encoding/json`'s decimal
    tests run through it.
-6. **Performance.** The elementary functions have had two tuning passes where
+7. **Performance.** The elementary functions have had two tuning passes where
    the kernel had several. Assembly for the wide multiply was measured slower
    than inlined Go, which does not rule it out for a production implementation.
    POWER silicon measurements and the `s390x` backend remain.
-7. **Other packages with float support.** `flag` (`Float64`), `expvar`
+8. **Other packages with float support.** `flag` (`Float64`), `expvar`
    (`Float`), `math/big` (`SetFloat64`) and `math/rand` (`Float64`) have no
    decimal counterpart.
    They are follow-ups, not part of this proposal.

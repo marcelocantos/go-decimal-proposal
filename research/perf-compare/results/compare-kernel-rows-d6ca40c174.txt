@@ -1,0 +1,456 @@
+goos: darwin
+goarch: arm64
+pkg: internal/bid
+cpu: Apple M4 Max
+BenchmarkKernel/Add/128/mixed-16         	61642254	         9.621 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/far-16           	63806877	         9.162 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/mixed-16         	56825133	        10.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/mixed-16         	45063086	        13.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/inexact-16       	23868958	        25.09 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/exact-16         	73601569	         8.060 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/widest-16        	24164235	        25.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/byzero-16        	90423856	         6.689 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/drawn-16         	25497601	        23.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/drawn-16         	25534857	        23.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/drawn-16         	25450732	        23.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-16         	17885265	        33.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-money-16   	33256812	        18.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/drawn-16        	37455912	        16.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/mixed-16         	31770405	        18.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/far-16           	47762935	        12.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Quantize/128/mixed-16    	72155850	         8.291 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/QuoQuantize/128/money-16 	35387614	        16.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/mixed-16        	83493268	         7.200 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/LessEqual/128/mixed-16   	84335306	         7.154 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/IsSubnormal/128/mixed-16 	186272180	         3.221 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/short-16       	125963301	         4.729 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/long-16        	17624983	        29.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/exponent-16    	43175692	        13.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/nan-16         	86626436	         7.054 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/digits-16      	 1984860	       293.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/mixed-16      	55445602	        10.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/AppendSci/128/mixed-16   	35353819	        16.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/short-16      	86334561	         7.032 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/long-16       	62044899	         9.648 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/amount11-16   	81011738	         7.398 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/digits34-16   	57126535	        10.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/shuffled-16   	80091207	         7.371 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: internal/bid
+cpu: Apple M4 Max
+BenchmarkKernel/Add/128/mixed-16         	60944127	         9.562 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/far-16           	65230096	         9.522 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/mixed-16         	59269502	         9.949 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/mixed-16         	47565253	        12.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/inexact-16       	23944168	        24.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/exact-16         	75351637	         7.701 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/widest-16        	23796027	        25.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/byzero-16        	89398792	         6.688 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/drawn-16         	25310936	        23.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/drawn-16         	25314986	        23.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/drawn-16         	24989370	        23.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-16         	18017859	        33.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-money-16   	32842894	        18.06 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/drawn-16        	37193059	        15.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/mixed-16         	32267100	        18.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/far-16           	44184927	        12.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Quantize/128/mixed-16    	69097556	         8.129 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/QuoQuantize/128/money-16 	35075581	        16.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/mixed-16        	82221819	         7.250 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/LessEqual/128/mixed-16   	84014492	         7.207 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/IsSubnormal/128/mixed-16 	186095727	         3.217 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/short-16       	126128720	         4.772 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/long-16        	18368728	        30.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/exponent-16    	44732862	        13.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/nan-16         	86983839	         7.059 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/digits-16      	 2007579	       294.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/mixed-16      	52443159	        10.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/AppendSci/128/mixed-16   	36102894	        16.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/short-16      	87711808	         7.001 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/long-16       	62579305	         9.660 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/amount11-16   	81466394	         7.396 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/digits34-16   	55082715	        10.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/shuffled-16   	81237517	         7.419 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: internal/bid
+cpu: Apple M4 Max
+BenchmarkKernel/Add/128/mixed-16         	61683445	         9.704 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/far-16           	60129277	         9.290 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/mixed-16         	59262916	        10.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/mixed-16         	46288113	        12.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/inexact-16       	23950581	        25.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/exact-16         	76261497	         7.799 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/widest-16        	24668050	        25.09 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/byzero-16        	88702166	         6.712 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/drawn-16         	25683327	        23.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/drawn-16         	25432484	        23.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/drawn-16         	25301287	        23.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-16         	17848002	        33.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-money-16   	32914885	        18.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/drawn-16        	36779730	        15.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/mixed-16         	32461164	        18.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/far-16           	49174116	        12.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Quantize/128/mixed-16    	71742444	         8.166 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/QuoQuantize/128/money-16 	35493681	        16.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/mixed-16        	82434566	         7.115 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/LessEqual/128/mixed-16   	80248330	         7.079 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/IsSubnormal/128/mixed-16 	186772196	         3.226 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/short-16       	125986455	         4.749 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/long-16        	19558892	        30.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/exponent-16    	45323638	        13.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/nan-16         	82411446	         7.084 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/digits-16      	 1797076	       333.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/mixed-16      	54982816	        10.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/AppendSci/128/mixed-16   	36076119	        16.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/short-16      	86358370	         6.989 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/long-16       	61946673	         9.663 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/amount11-16   	81521738	         7.375 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/digits34-16   	57173485	        10.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/shuffled-16   	80918424	         7.436 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: internal/bid
+cpu: Apple M4 Max
+BenchmarkKernel/Add/128/mixed-16         	59752772	         9.690 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/far-16           	63501020	         9.468 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/mixed-16         	58364815	        10.09 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/mixed-16         	47129365	        12.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/inexact-16       	23907040	        24.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/exact-16         	71851632	         7.589 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/widest-16        	23826266	        25.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/byzero-16        	90301946	         6.594 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/drawn-16         	26157514	        22.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/drawn-16         	24482758	        23.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/drawn-16         	25461939	        24.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-16         	18057829	        33.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-money-16   	32933253	        18.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/drawn-16        	37108045	        16.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/mixed-16         	32440249	        18.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/far-16           	45435469	        12.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Quantize/128/mixed-16    	74041321	         8.195 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/QuoQuantize/128/money-16 	34731266	        16.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/mixed-16        	81297133	         7.099 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/LessEqual/128/mixed-16   	83699040	         7.114 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/IsSubnormal/128/mixed-16 	186971343	         3.216 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/short-16       	126349714	         4.801 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/long-16        	19587439	        30.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/exponent-16    	45691800	        13.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/nan-16         	81318717	         7.041 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/digits-16      	 1982977	       297.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/mixed-16      	54847528	        10.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/AppendSci/128/mixed-16   	34078243	        16.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/short-16      	86479729	         6.979 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/long-16       	61025738	         9.605 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/amount11-16   	81794014	         7.382 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/digits34-16   	55469310	        10.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/shuffled-16   	82026043	         7.421 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: internal/bid
+cpu: Apple M4 Max
+BenchmarkKernel/Add/128/mixed-16         	61755924	         9.608 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/far-16           	61935745	         9.551 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/mixed-16         	59516186	        10.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/mixed-16         	44674987	        12.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/inexact-16       	24484381	        24.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/exact-16         	82372322	         7.483 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/widest-16        	23633986	        25.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/byzero-16        	90363146	         6.674 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/drawn-16         	26441278	        23.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/drawn-16         	25954503	        23.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/drawn-16         	25212644	        24.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-16         	17884754	        33.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-money-16   	32864556	        18.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/drawn-16        	37595751	        15.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/mixed-16         	33302958	        17.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/far-16           	43994317	        13.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Quantize/128/mixed-16    	71547109	         8.394 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/QuoQuantize/128/money-16 	35554149	        16.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/mixed-16        	79412348	         7.063 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/LessEqual/128/mixed-16   	81626178	         7.027 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/IsSubnormal/128/mixed-16 	183216082	         3.302 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/short-16       	125734345	         4.750 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/long-16        	18566773	        30.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/exponent-16    	44604415	        13.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/nan-16         	84366921	         7.049 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/digits-16      	 1931013	       298.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/mixed-16      	54709996	        10.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/AppendSci/128/mixed-16   	35676678	        16.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/short-16      	86702070	         7.010 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/long-16       	64553728	         9.634 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/amount11-16   	81726242	         7.378 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/digits34-16   	55204140	        10.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/shuffled-16   	82286184	         7.355 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: internal/bid
+cpu: Apple M4 Max
+BenchmarkKernel/Add/128/mixed-16         	62331186	         9.502 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/far-16           	62735800	         9.463 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/mixed-16         	58576353	        10.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/mixed-16         	44929378	        12.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/inexact-16       	23924557	        25.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/exact-16         	77961310	         7.855 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/widest-16        	24955893	        24.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/byzero-16        	90166243	         6.702 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/drawn-16         	25662044	        23.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/drawn-16         	25365152	        23.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/drawn-16         	25516486	        23.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-16         	17905303	        33.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-money-16   	34178457	        18.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/drawn-16        	37397350	        16.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/mixed-16         	33304036	        18.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/far-16           	43567710	        12.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Quantize/128/mixed-16    	69772512	         8.163 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/QuoQuantize/128/money-16 	35296539	        16.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/mixed-16        	86198635	         6.873 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/LessEqual/128/mixed-16   	84258325	         7.041 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/IsSubnormal/128/mixed-16 	182216319	         3.303 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/short-16       	126329662	         4.759 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/long-16        	19597808	        30.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/exponent-16    	41094012	        13.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/nan-16         	86609256	         7.054 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/digits-16      	 2047969	       291.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/mixed-16      	54405320	        10.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/AppendSci/128/mixed-16   	35317576	        16.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/short-16      	86264220	         6.994 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/long-16       	62800920	         9.642 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/amount11-16   	81563295	         7.399 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/digits34-16   	55533486	        10.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/shuffled-16   	80713864	         7.431 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: internal/bid
+cpu: Apple M4 Max
+BenchmarkKernel/Add/128/mixed-16         	62482914	         9.578 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/far-16           	63578960	         9.447 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/mixed-16         	56409087	        10.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/mixed-16         	44377328	        12.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/inexact-16       	23863618	        25.09 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/exact-16         	75651309	         7.903 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/widest-16        	24586006	        25.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/byzero-16        	90258925	         6.682 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/drawn-16         	25839330	        23.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/drawn-16         	24975024	        23.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/drawn-16         	25742049	        23.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-16         	17883910	        33.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-money-16   	33524781	        18.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/drawn-16        	37283388	        16.06 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/mixed-16         	32054064	        18.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/far-16           	43813743	        13.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Quantize/128/mixed-16    	71276192	         8.175 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/QuoQuantize/128/money-16 	35961250	        16.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/mixed-16        	83200443	         7.083 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/LessEqual/128/mixed-16   	78680785	         7.111 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/IsSubnormal/128/mixed-16 	186452877	         3.258 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/short-16       	126676773	         4.745 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/long-16        	18923514	        30.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/exponent-16    	42553066	        13.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/nan-16         	86831722	         7.064 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/digits-16      	 2021901	       292.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/mixed-16      	53704288	        10.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/AppendSci/128/mixed-16   	34755912	        16.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/short-16      	88916881	         7.001 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/long-16       	62257074	         9.642 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/amount11-16   	81638661	         7.392 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/digits34-16   	55005711	        10.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/shuffled-16   	82039591	         7.352 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: internal/bid
+cpu: Apple M4 Max
+BenchmarkKernel/Add/128/mixed-16         	60561709	         9.608 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/far-16           	62757403	         9.565 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/mixed-16         	57912262	        10.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/mixed-16         	44742451	        12.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/inexact-16       	23931834	        25.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/exact-16         	72783884	         7.852 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/widest-16        	24026989	        24.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/byzero-16        	90218780	         6.684 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/drawn-16         	25824314	        23.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/drawn-16         	25309246	        23.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/drawn-16         	25839514	        23.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-16         	18091246	        33.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-money-16   	33059823	        18.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/drawn-16        	36922887	        16.06 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/mixed-16         	32364567	        18.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/far-16           	43671036	        13.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Quantize/128/mixed-16    	73531285	         8.120 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/QuoQuantize/128/money-16 	35822498	        16.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/mixed-16        	81510199	         7.089 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/LessEqual/128/mixed-16   	81957415	         7.150 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/IsSubnormal/128/mixed-16 	185301092	         3.232 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/short-16       	126031500	         4.755 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/long-16        	17832043	        30.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/exponent-16    	43856176	        13.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/nan-16         	83680058	         7.018 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/digits-16      	 2063775	       291.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/mixed-16      	55779146	        10.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/AppendSci/128/mixed-16   	35680482	        16.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/short-16      	86259060	         6.961 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/long-16       	63757442	         9.672 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/amount11-16   	80731057	         7.414 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/digits34-16   	56338472	        10.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/shuffled-16   	80688541	         7.417 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: internal/bid
+cpu: Apple M4 Max
+BenchmarkKernel/Add/128/mixed-16         	61619040	         9.714 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/far-16           	63662732	         9.379 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/mixed-16         	59600184	        10.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/mixed-16         	47310840	        12.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/inexact-16       	23761905	        24.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/exact-16         	77976508	         7.686 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/widest-16        	23578339	        25.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/byzero-16        	93510742	         6.522 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/drawn-16         	26047177	        23.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/drawn-16         	25660352	        23.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/drawn-16         	25491190	        24.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-16         	18083659	        32.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-money-16   	34516399	        18.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/drawn-16        	36714463	        15.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/mixed-16         	31787026	        18.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/far-16           	47109165	        12.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Quantize/128/mixed-16    	70261724	         8.087 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/QuoQuantize/128/money-16 	36384674	        16.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/mixed-16        	83658182	         6.961 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/LessEqual/128/mixed-16   	86094021	         6.999 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/IsSubnormal/128/mixed-16 	195453877	         3.162 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/short-16       	126219607	         4.765 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/long-16        	19264832	        30.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/exponent-16    	40895034	        13.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/nan-16         	89691126	         6.933 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/digits-16      	 1592947	       371.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/mixed-16      	54628638	        10.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/AppendSci/128/mixed-16   	34478547	        16.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/short-16      	87285956	         7.007 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/long-16       	61524262	         9.544 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/amount11-16   	83010513	         7.298 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/digits34-16   	55127631	        10.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/shuffled-16   	80604534	         7.368 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: internal/bid
+cpu: Apple M4 Max
+BenchmarkKernel/Add/128/mixed-16         	61553196	         9.703 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/far-16           	63666387	         9.312 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/mixed-16         	51924826	         9.970 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/mixed-16         	45237354	        12.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/inexact-16       	24672742	        24.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/exact-16         	79803151	         8.091 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/widest-16        	23601063	        25.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/byzero-16        	90457378	         6.717 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/drawn-16         	25551168	        22.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/drawn-16         	25998739	        23.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/drawn-16         	25582627	        23.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-16         	17884621	        33.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-money-16   	32967108	        18.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/drawn-16        	38945864	        15.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/mixed-16         	33878924	        17.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/far-16           	46666879	        12.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Quantize/128/mixed-16    	72298590	         8.299 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/QuoQuantize/128/money-16 	35631568	        16.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/mixed-16        	73673109	         7.141 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/LessEqual/128/mixed-16   	83184582	         7.182 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/IsSubnormal/128/mixed-16 	186899487	         3.209 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/short-16       	128071172	         4.754 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/long-16        	19799800	        30.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/exponent-16    	46508173	        13.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/nan-16         	86481288	         6.750 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/digits-16      	 2088274	       288.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/mixed-16      	55036196	        10.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/AppendSci/128/mixed-16   	34633366	        16.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/short-16      	87154412	         6.825 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/long-16       	63605078	         9.489 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/amount11-16   	83853538	         7.158 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/digits34-16   	57605527	        10.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/shuffled-16   	82619022	         7.327 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: internal/bid
+cpu: Apple M4 Max
+BenchmarkKernel/Add/128/mixed-16         	60727207	         9.692 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/far-16           	62200878	         9.287 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/mixed-16         	59882229	        10.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/mixed-16         	46063639	        12.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/inexact-16       	23615422	        24.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/exact-16         	81749437	         7.506 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/widest-16        	23882814	        25.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/byzero-16        	90409672	         6.677 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/drawn-16         	25679343	        23.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/drawn-16         	25120542	        23.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/drawn-16         	25403814	        23.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-16         	17927482	        33.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-money-16   	33132847	        18.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/drawn-16        	37456886	        16.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/mixed-16         	32315180	        18.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/far-16           	45824553	        12.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Quantize/128/mixed-16    	71482464	         8.225 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/QuoQuantize/128/money-16 	35440831	        16.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/mixed-16        	82138795	         7.045 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/LessEqual/128/mixed-16   	80494136	         6.940 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/IsSubnormal/128/mixed-16 	190609666	         3.208 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/short-16       	125686771	         4.755 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/long-16        	18787207	        31.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/exponent-16    	44795200	        13.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/nan-16         	88122975	         7.025 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/digits-16      	 2008868	       287.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/mixed-16      	55816118	        10.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/AppendSci/128/mixed-16   	35485986	        16.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/short-16      	84592432	         7.022 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/long-16       	62653369	         9.659 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/amount11-16   	81080170	         7.379 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/digits34-16   	55266007	        10.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/shuffled-16   	82215240	         7.415 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: internal/bid
+cpu: Apple M4 Max
+BenchmarkKernel/Add/128/mixed-16         	61667330	         9.611 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/far-16           	64314712	         9.251 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/mixed-16         	58954059	        10.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/mixed-16         	44683030	        13.09 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/inexact-16       	24098966	        25.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/exact-16         	78552456	         8.052 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/widest-16        	23723384	        25.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/byzero-16        	90422152	         6.698 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Add/128/drawn-16         	25103946	        23.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Sub/128/drawn-16         	25256865	        23.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Mul/128/drawn-16         	25042911	        23.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-16         	18521352	        33.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Div/128/drawn-money-16   	34444980	        18.06 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/drawn-16        	36709034	        16.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/mixed-16         	32386843	        18.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/FMA/128/far-16           	46936419	        12.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Quantize/128/mixed-16    	72455743	         8.358 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/QuoQuantize/128/money-16 	35346529	        16.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Less/128/mixed-16        	82824308	         7.236 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/LessEqual/128/mixed-16   	80619880	         7.037 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/IsSubnormal/128/mixed-16 	189134907	         3.203 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/short-16       	126120026	         4.748 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/long-16        	18476604	        30.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/exponent-16    	43967452	        13.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/nan-16         	86834864	         7.050 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Parse/128/digits-16      	 2034859	       289.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/mixed-16      	55076820	        10.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/AppendSci/128/mixed-16   	34478794	        16.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/short-16      	85968099	         7.016 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/long-16       	62068963	         9.647 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/amount11-16   	81749894	         7.379 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/digits34-16   	55711816	        10.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkKernel/Append/128/shuffled-16   	84272620	         7.430 ns/op	       0 B/op	       0 allocs/op
+PASS

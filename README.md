@@ -4,7 +4,7 @@ Original proposal: Mura Li ([@typeless](https://github.com/typeless))
 
 Design document: Marcelo Cantos (marcelo.cantos@gmail.com)
 
-Last updated: 2026-11-17
+Last updated: 2026-12-04
 
 Discussion at [#19787](https://go.dev/issue/19787)
 
@@ -199,13 +199,15 @@ Per the [Go 2 language change template](https://github.com/golang/proposal/blob/
   - **Run time cost:** No decimal arithmetic cost is intended for programs
     that do not use it; broad regressions have not been measured. Code size
     is affected:
-    a program that imports `fmt` links about 18 KB of `internal/bid`
-    (darwin/arm64).
+    a program that imports `fmt` links 63,456 bytes of `internal/bid`
+    (darwin/arm64, with the experiment on or off), 40,000 of them the
+    table of four-digit strings that formatting uses.
     For programs that do, see [Performance](#performance):
-    the kernel's baseline puts addition and multiplication at about 6 ns
-    for `decimal64` and 6–7 ns for `decimal128`, against about 1 ns for
-    `float64` in the same benchmark loop, and word-sized operands take
-    under 2 ns through the operators.
+    through the operators, two 34-digit `decimal128` values add in about
+    7 ns and multiply in about 9, the kernel adds two `decimal64` values in
+    about 5 ns and multiplies them in about 4, against about 1 ns for
+    `float64` in the same benchmark loop, and `+`, `-`, `*` and the
+    comparisons on word-sized operands take under 1.2 ns.
     No exported function of the kernel allocates (`TestAllocs`).
   - **Execution:** The arithmetic kernel has been rewritten and validated
     against an exact oracle and conformance vectors,
@@ -669,12 +671,11 @@ positive and negative infinity, and positive and negative zero.
 Several commenters on [#19787](https://go.dev/issue/19787) suggested adding only `decimal128`.
 We propose both `decimal64` and `decimal128` because:
 
-1. **Performance.** `decimal64` operates on a single 64-bit word.
-   `decimal128` requires 128-bit arithmetic (two 64-bit words).
+1. **Storage.** `decimal64` is a single 64-bit word;
+   `decimal128` is two.
    For applications that process millions of values
    (e.g., market data feeds, database columns),
-   the 2x storage difference may matter. Workload measurements are needed
-   to show whether it justifies supporting both widths.
+   the 2x storage difference may matter.
 
 2. **Consistency with IEEE 754.**
    Go already provides both `float32` and `float64`.
@@ -682,13 +683,45 @@ We propose both `decimal64` and `decimal128` because:
    follows the same pattern.
 
 3. **Marginal implementation cost.**
-   Sharing the kernel reduces duplicated work. Each width still needs
-   its own boundary tests, ABI support and public API coverage.
    The compiler, runtime, and standard library changes
    handle both sizes through the same code paths.
+   Each width has its own kernel in `internal/bid`
+   (`decimal64` BID from width-generic templates, `decimal128` UBD)
+   and still needs its own boundary tests, ABI support and public API coverage.
 
 We do not propose `decimal32` because its 7-digit precision
 is too limited for most practical applications.
+
+MiguelDecimal128 has since measured the performance case.
+They ran five application programs,
+the UW-Madison decimal benchmarks and Cowlishaw's telco,
+as one Go program at either width on an Apple M3 Pro and an Intel Core i9
+([#48](https://github.com/marcelocantos/go-decimal-proposal/issues/48)).
+`decimal64` was faster on one (risk management, 3–5%),
+level on two (euro conversion and banking)
+and slower on two (tax preparation and telco, 10–31%).
+As a geometric mean over the programs it took 6–7% longer than
+`decimal128` stored as BID, and 5–15% longer than `decimal128` stored as UBD,
+depending on how much of that was compiled inline.
+In the toolchain measured, formatting widened a `decimal64` to `decimal128`
+first, which accounts for part of the gap.
+Microbenchmarks found the storage advantage real but narrow:
+random lookups ran up to three times faster at 8 bytes per value
+where that table fitted a cache level and the 16-byte one did not,
+while sequential loops and sorting were level or favoured `decimal128`.
+None of the five programs works on large in-memory columns,
+the case named in point 1.
+
+MiguelDecimal128 concludes that the measurements do not support
+the performance argument for `decimal64`,
+and suggests that the first release provide `decimal128`
+with conversions to and from the decimal32 and decimal64
+interchange encodings for compact storage,
+and add `decimal64` when a measured workload needs it:
+a released type cannot be withdrawn, and an omitted one can be added later.
+This proposal keeps both widths, because both are implemented,
+and removing one is the easier change if the review prefers `decimal128` alone.
+[Open issue 1](#open-issues) records the question.
 
 ### Quantum preservation
 
@@ -1075,7 +1108,7 @@ An exact result has the exponent the standard prefers:
 for a rate too small for the sum to hold.
 A signaling NaN is invalid even where a quiet one is passed over,
 so `Pow(sNaN, 0)` is a NaN while `Pow(NaN, 0)` is 1.
-These functions take from 0.25 to 3.3 microseconds on the measured operands
+These functions take from 0.26 to 3.4 microseconds on the measured operands
 and do not allocate on them;
 the rare result that needs a third attempt at higher precision
 takes memory from the heap.
@@ -1520,11 +1553,13 @@ floats' treatment of `-0` and `+0` to every cohort.
    of a concrete decimal type or a type parameter, through the kernel.
 
 6. **Both `decimal64` and `decimal128`; no `decimal32`.**
-   Reason: see [Why not just decimal128?](#why-not-just-decimal128).
-   A shared arithmetic kernel reduces duplicated implementation, but both
-   widths still require independent boundary and integration evidence.
-   *Status:* implemented. Both widths are generated from one template,
-   a form chosen by a measured spike recorded in the package documentation.
+   Reason: see [Why not just decimal128?](#why-not-just-decimal128),
+   which also gives the application measurements of
+   [#48](https://github.com/marcelocantos/go-decimal-proposal/issues/48),
+   in which `decimal64` was slower than `decimal128` on average.
+   Both widths require independent boundary and integration evidence.
+   *Status:* implemented. `decimal64`'s arithmetic is generated from
+   width-generic templates and works on BID; `decimal128`'s is the UBD kernel.
 
 7. **Rollout behind `GOEXPERIMENT=decimal` and a `go.mod` version gate;
    public constants are appended, never renumbered.**
@@ -1536,7 +1571,7 @@ floats' treatment of `-0` and `+0` to every cohort.
    and `UntypedNil` in `go/types`, so every existing value is unchanged.
    Decimal is opt-in. Build with `GOEXPERIMENT=decimal`;
    the types also require `go1.28` in `go.mod`. The new public declarations in
-   `math`, `math/decimal`, `reflect`, `strconv`, `go/constant`, `go/types` and
+   `math/decimal`, `reflect`, `strconv`, `go/constant`, `go/types` and
    `debug/dwarf` are in files constrained by `goexperiment.decimal`.
    With the experiment off, the original `go/types` flags and public type
    universe remain unchanged. Standard-library implementation code uses private
@@ -2087,8 +2122,10 @@ standard-library API for experiment-off builds without changing the program.
 The page's footer identifies the revision running in that deployment.
 
 The prototype changes the kernel, compiler, runtime and standard library.
-Earlier drafts gave inconsistent file and line counts. They are omitted here
-rather than treated as measures of completeness or maintenance cost.
+Against its upstream merge base, 5be815fece, it changes 448 files,
+adding 36,799 lines outside tests and 55,276 lines of tests
+(`git diff --numstat`, with `_test.go` files, `testdata` directories
+and the top-level `test` directory counted as tests).
 At the pinned revision, d6ca40c174, `all.bash` passes on darwin/arm64 with
 decimal off and with it on, which includes the API checks for both surfaces.
 The decimal suites also pass under POWER emulation, and the browser
@@ -2102,8 +2139,9 @@ and the decimal tests of `strconv`, `fmt` and `math`.
 It also runs the kernel's tests under `GOARCH=386`,
 the tests of the kernel, `strconv`, `fmt` and `math` under js/wasm,
 and the playground's examples in a headless browser.
-`go build std` succeeds for linux/386, linux/arm, linux/s390x,
-windows/amd64 and js/wasm.
+At the pin, `go build std` succeeds with the experiment on and off
+for linux/386, linux/arm, linux/amd64, linux/ppc64le, linux/riscv64,
+linux/s390x, windows/amd64, windows/arm64, js/wasm and wasip1/wasm.
 `all.bash` has not been run on another platform, and Windows execution
 remains unverified. The kernel probe executes decimal64 kernel and language
 paths at the pin on emulated linux/386 and linux/s390x; see
@@ -2135,7 +2173,8 @@ Fixed since the audit:
   and typed decimal constant expressions fold as at run time
   ([Design decisions](#design-decisions) item 1).
 - **Arithmetic kernel.** Rewritten as `internal/bid`, one package
-  on bit patterns, with both widths generated from one template.
+  on bit patterns, with both widths generated from one template;
+  `decimal128`'s arithmetic has since been replaced by the UBD kernel.
   Every operation computes an exact intermediate
   and reaches the encoding through one rounding function.
   The audit's reproducers now give IEEE results:
@@ -2416,7 +2455,8 @@ inline, and calls the kernel directly for the rest; in the kernel,
 addition, multiplication and division have straight paths in front of the
 general routines. On money amounts `+` takes 0.55 ns against `float64`'s
 0.44 and `*` 1.07, and a division 4.3 ns where it took 7.1 (measured at
-74c1d3126f; the pin adds only a test's expectations); see
+74c1d3126f; the pin adds only a test's expectations; at d6ca40c174 they
+read 0.57 against 0.46, 1.11 and 4.43); see
 [`decimal64` beside `float64`](docs/performance.md#decimal64-beside-float64).
 No `decimal128` code changed; three rows of the kernel benchmark, two
 conversions from binary floating point to `decimal128` and the formatting
@@ -2445,10 +2485,21 @@ retakes the linux/amd64 benchmark baseline, keeps the preferred quantum
 for constant quotients with no finite decimal expansion, which changes no
 run-time code, renames the rounding directions and adds `Round05Up`, adds
 `IsSignaling`, and specifies that decimal operations are never fused, which
-the compiler already did not do. The figures below
-predate those changes and have not been remeasured at this pin.
+the compiler already did not do. The tables below were remeasured at this
+pin on 2026-12-04, beside the figures of the pins they replace.
 
-The tables below were measured at the pins they name. In outline:
+Under the UBD kernel, `decimal128` through the operators is about level
+with the BID kernel on fixed operands (faster on 11 of the comparison's 20
+rows, slower on 8, among them parsing and formatting) and slower on several
+rows of operands drawn at random: comparing two amounts drawn at random rose
+from 2.5 to 7.1 ns, adding them from 4.9 to 6.4, and parsing rose by a
+quarter to a third. The kernel's own `decimal128` entries, which take and
+return the BID interchange encoding, are slower on almost every row (by 22%
+over its rows). Each converts its operands to UBD and its result back, at
+1.1 to 1.4 ns a conversion, which accounts for part of that; a program's
+operators work on the stored UBD form and do not convert.
+
+In outline:
 division by powers of ten and by two-word divisors uses precomputed
 reciprocals instead of hardware division; the common word-sized cases have
 exact fast paths, inline in the compiler for `+`, `-`, `*` and the
@@ -2494,34 +2545,47 @@ that division, 353 to 207 for a 34-digit addition, 486 to 203 for a 34-digit
 multiplication.
 
 The figures below are from the kernel's benchmark on an Apple M4 Max
-(macOS 26) with no other builds or benchmarks running. "Before" is the pin
-at the start of the work, 903d630330, as medians of 12 interleaved rounds
-(1-minute load 5.2 to 8.6, from the machine's resident daemons). "After"
-is the ratchet baseline at the current pin,
+(macOS 26) with no other builds or benchmarks running. The first column of
+each pair is the pin at the start of the work, 903d630330, as medians of 12
+interleaved rounds (1-minute load 5.2 to 8.6, from the machine's resident
+daemons). The second is the ratchet baseline at 43fbd4bf6d,
 [`bench_baseline_darwin_arm64.txt`](https://github.com/marcelocantos/go/blob/43fbd4bf6d/src/internal/bid/testdata/bench_baseline_darwin_arm64.txt),
 medians of its 8 runs (load 5.6 to 9.8), taken by its stated procedure,
-with a 10% band. Every row includes a loop floor of about 0.3 ns.
+with a 10% band. The third is the current pin, d6ca40c174, as medians of 8
+interleaved rounds of the same binary and flags (load 3.6 to 7.8). A round
+was kept only when its 41 `float64` rows were within 5% of the baseline's,
+because the machine slowed some long runs in bursts; 8 of 21 were kept, and
+in them the `float64` rows read 3–4% above the baseline, which is the
+machine's share of every row's change. Every row includes a loop floor of
+about 0.3 ns. The `decimal128` column is the kernel's BID entries, which
+convert to and from UBD at the current pin (see above); the operators'
+figures are under "Through the operators" and in the comparison below.
 
-| Operation (kernel function) | decimal64 before → after | decimal128 before → after | float64 |
+| Operation (kernel function) | decimal64 | decimal128 (BID entries) | float64 |
 |---|---|---|---|
-| Add | 11.4 → 5.7 ns | 17.1 → 6.2 ns | 0.94 ns |
-| Add, exponents far apart | 11.0 → 5.5 ns | 20.0 → 6.3 ns |  |
-| Multiply | 11.1 → 6.2 ns | 22.6 → 6.9 ns | 0.95 ns |
-| Divide, 34-digit quotient | 11.4 → 8.9 ns | 32.6 → 18.0 ns | 0.92 ns |
-| Divide, exact quotient | 12.1 → 8.3 ns | 31.8 → 4.0 ns |  |
-| Fused multiply-add | 17.4 → 10.9 ns | 31.3 → 17.1 ns | 1.27 ns |
-| Quantize | 10.3 → 4.5 ns | 17.3 → 5.3 ns |  |
-| Less than | 7.4 → 4.5 ns | 9.2 → 5.4 ns | 1.01 ns |
-| Convert from `float64`, typical | 12.3 → 8.4 ns | 20.8 → 11.5 ns |  |
-| Convert from `float64`, largest value | 395 → 9.0 ns | 411 → 13.4 ns |  |
-| Parse, short string | 20.3 → 4.6 ns | 16.3 → 5.0 ns | 12.7 ns |
-| Format to a buffer | 13.4 → 9.7 ns | 22.6 → 9.1 ns | 23.7 ns |
+| Add | 11.4 → 5.7 → 5.0 ns | 17.1 → 6.2 → 9.7 ns | 0.94 → 0.97 ns |
+| Add, exponents far apart | 11.0 → 5.5 → 5.4 ns | 20.0 → 6.3 → 9.4 ns |  |
+| Multiply | 11.1 → 6.2 → 3.7 ns | 22.6 → 6.9 → 12.9 ns | 0.95 → 0.97 ns |
+| Divide, 34-digit quotient | 11.4 → 8.9 → 5.1 ns | 32.6 → 18.0 → 25.1 ns | 0.92 → 0.97 ns |
+| Divide, exact quotient | 12.1 → 8.3 → 5.8 ns | 31.8 → 4.0 → 7.7 ns |  |
+| Fused multiply-add | 17.4 → 10.9 → 11.4 ns | 31.3 → 17.1 → 18.4 ns | 1.27 → 1.31 ns |
+| Quantize | 10.3 → 4.5 → 4.9 ns | 17.3 → 5.3 → 8.1 ns |  |
+| Less than | 7.4 → 4.5 → 4.5 ns | 9.2 → 5.4 → 7.1 ns | 1.01 → 1.06 ns |
+| Convert from `float64`, typical | 12.3 → 8.4 → 9.3 ns | 20.8 → 11.5 → 14.0 ns |  |
+| Convert from `float64`, largest value | 395 → 9.0 → 9.9 ns | 411 → 13.4 → 15.3 ns |  |
+| Parse, short string | 20.3 → 4.6 → 4.9 ns | 16.3 → 5.0 → 4.8 ns | 12.7 → 13.1 ns |
+| Format to a buffer | 13.4 → 9.7 → 10.0 ns | 22.6 → 9.1 → 10.9 ns | 23.7 → 23.5 ns |
 
-Rows that the benchmark gained since, with the pin before this one as
-"before": the remainder of two amounts about 13 → 2.9 ns; the remainder at
-the widest exponent gap 193 → 121 ns; a 34-digit `decimal128` to
-`float64` 10.2 → 6.7 ns on the fixed value and 18.9 → 10.9 ns on values
-drawn at random.
+Rows that the benchmark gained later, from the pin before 43fbd4bf6d,
+through 43fbd4bf6d, to d6ca40c174: the remainder of two amounts about
+13 → 2.9 → 5.1 ns; the remainder at the widest exponent gap 193 → 121 → 129
+ns; a 34-digit `decimal128` to `float64` 10.2 → 6.7 → 7.3 ns on the fixed
+value and 18.9 → 10.9 → 11.5 ns on values drawn at random. Over the 246
+rows d6ca40c174 shares with the 43fbd4bf6d baseline, the geometric mean
+rose 3.5% for `decimal64`, 3.4% for `float64` and 22.4% for `decimal128`;
+`decimal64` multiplication and division fell by about two fifths, and the
+round trip between the stored form and the BID encoding (`ToNative` and
+`FromNative`) went from 0.3 ns to 1.1–1.4 ns.
 
 Measured in one session at 6e1004c73a, over the 219 rows the two trees
 share, both widths, the geometric mean fell by 31%; the changes since
@@ -2547,9 +2611,11 @@ same conditions, at 6e1004c73a, pin → tuned: money `+` 9.1 → 0.72 ns,
 `×` 9.5 → 1.44 ns, `/` 36.1 → 10.0 ns, `<` 7.3 → 1.79 ns; two 34-digit
 operands `+` 27.3 → 10.2 ns, `×` 36.6 → 10.6 ns, `/` 33.7 → 22.1 ns;
 operands 60 decades apart `+` 25.2 → 7.7 ns. The geometric mean of these
-rows fell by 70%. Since then the last two have fallen again, to 19.0 ns
-and 4.3 ns, and the comparison of two 34-digit values to 3.7 ns, in the
-comparison below, whose rows for the built-in type are these operators.
+rows fell by 70%. At d6ca40c174, in the comparison below, whose rows for
+the built-in type are these operators, they read: money `+` 0.61 ns, `×`
+1.14, `/` 7.89, `<` 0.80; two 34-digit operands `+` 6.64, `×` 8.70, `/`
+19.7; operands 60 decades apart `+` 4.27; and the comparison of two 34-digit
+values 4.25.
 
 **Against other implementations.** The harness in
 [`research/perf-compare`](research/perf-compare/README.md) runs the fork,
@@ -2558,11 +2624,14 @@ comparison below, whose rows for the built-in type are these operators.
 library and decNumber's decQuad (both through cgo, with their own C loop
 cost measured separately), `shopspring/decimal` and `float64` on identical
 operands, after checking that every IEEE candidate returns bit-identical
-results. Its committed results are one run with the fork at the pin,
-61de57f7d1, and decimal128-go at `da6575c`, the head of its `main` on
-2026-11-14, every candidate interleaved over 12 rounds with no other
-builds or benchmarks running (load 7.7 to 27.0, from resident daemons;
-the candidates share it); the fork's rows go
+results (18,000 operand pairs, no mismatch). Its latest results are with
+the fork at d6ca40c174 and decimal128-go at `861751b`, the head of its
+`main` on 2026-11-29, every candidate interleaved over 12 rounds with no
+other builds or benchmarks running (load 3.4 to 8.2, from resident
+daemons; the candidates share it), each round kept only when its `float64`
+rows matched the previous run's within 5%; the previous run, at
+61de57f7d1 with decimal128-go at `da6575c`, is the "earlier" figure quoted
+below. The fork's rows go
 through the public API (the
 operators, `math/decimal`, `strconv`), not the kernel directly. The C
 columns are the libraries' own cost without the cgo transition (13–21 ns
@@ -2573,26 +2642,26 @@ branches predict:
 
 | Operand set | built-in `decimal128` | decimal128-go | bid754 | Intel C | decQuad C |
 |---|--:|--:|--:|--:|--:|
-| Add, `1234.56 + 78.90` | 0.67 | 1.23 | 12.4 | 5.9 | 7.8 |
-| Add, two 34-digit coefficients | 6.7 | 19.3 | 37.4 | 11.3 | 31.7 |
-| Add, exponents 60 apart | 4.3 | 8.9 | 13.8 | 6.3 | 26.4 |
-| Subtract, money | 1.04 | 1.90 | 14.3 | 6.2 | 20.2 |
-| Subtract, two 34-digit coefficients | 8.0 | 18.4 | 41.3 | 12.8 | 41.4 |
-| Multiply, money | 1.34 | 1.59 | 27.6 | 12.7 | 12.6 |
-| Multiply, two 34-digit coefficients | 7.9 | 29.5 | 125 | 29.5 | 29.5 |
-| Divide, money | 8.1 | 22.1 | 156 | 34.0 | 62.7 |
-| Divide, two 34-digit coefficients | 19.1 | 32.0 | 149 | 31.6 | 120 |
-| Divide by 1000, exact | 5.9 | 10.3 | 140 | 43.7 | 30.8 |
-| Fused multiply-add, money | 4.1 | 7.5 | 63.5 | 17.6 | 23.6 |
-| Fused multiply-add, 34 digits | 10.5 | 37.8 | 152 | 46.9 | 97.2 |
-| Quantize to 0.01, money | 0.82 | 1.67 | 23.3 | 3.2 | 5.0 |
-| Quantize to 0.01, 34 digits (invalid, NaN) | 2.4 | 3.0 | 16.0 | 2.9 | 5.2 |
-| Less than, money | 1.72 | 5.7 | 6.3 | 2.4 | 8.4 |
-| Less than, 34 digits | 3.7 | 5.3 | 11.3 | 4.0 | 10.2 |
-| Parse, money | 6.0 | 19.5 | 34.0 | 8.8 | 10.9 |
-| Parse, 34 digits | 16.4 | 65.3 | 84.2 | 25.4 | 18.8 |
-| Format to a buffer, money | 5.2 | 14.7 | 20.2 | 5.1 | 6.3 |
-| Format to a buffer, 34 digits | 9.8 | 32.0 | 59.3 | 23.6 | 6.0 |
+| Add, `1234.56 + 78.90` | 0.61 | 1.11 | 12.9 | 5.97 | 8.01 |
+| Add, two 34-digit coefficients | 6.64 | 8.16 | 38.4 | 11.6 | 32.9 |
+| Add, exponents 60 apart | 4.27 | 4.82 | 14.1 | 6.47 | 27.4 |
+| Subtract, money | 0.94 | 1.63 | 14.8 | 6.19 | 20.6 |
+| Subtract, two 34-digit coefficients | 7.03 | 8.01 | 42.6 | 13.1 | 42.6 |
+| Multiply, money | 1.14 | 1.37 | 28.4 | 12.7 | 12.8 |
+| Multiply, two 34-digit coefficients | 8.70 | 10.8 | 129 | 30.1 | 30.8 |
+| Divide, money | 7.89 | 7.76 | 164 | 35.3 | 63.9 |
+| Divide, two 34-digit coefficients | 19.7 | 15.4 | 155 | 32.8 | 124 |
+| Divide by 1000, exact | 5.16 | 6.76 | 145 | 45.2 | 31.1 |
+| Fused multiply-add, money | 4.04 | 4.15 | 66.0 | 18.2 | 24.5 |
+| Fused multiply-add, 34 digits | 10.5 | 19.1 | 156 | 47.1 | 101 |
+| Quantize to 0.01, money | 0.64 | 1.78 | 24.1 | 3.04 | 4.80 |
+| Quantize to 0.01, 34 digits (invalid, NaN) | 2.77 | 3.05 | 16.5 | 2.91 | 5.39 |
+| Less than, money | 0.80 | 5.71 | 6.53 | 2.45 | 8.73 |
+| Less than, 34 digits | 4.25 | 5.41 | 11.6 | 4.09 | 10.7 |
+| Parse, money | 7.93 | 18.8 | 34.9 | 9.31 | 11.1 |
+| Parse, 34 digits | 20.3 | 57.0 | 86.8 | 26.5 | 19.4 |
+| Format to a buffer, money | 5.87 | 14.7 | 20.5 | 5.29 | 6.05 |
+| Format to a buffer, 34 digits | 10.9 | 31.8 | 60.4 | 24.8 | 6.43 |
 
 On pools of 1,024 random operand pairs drawn in an order no predictor can
 learn (every row carries about 2 ns of the generator, the same for each
@@ -2600,32 +2669,44 @@ candidate; the C libraries loop over the same pools inside C):
 
 | Operands drawn at random | built-in `decimal128` | decimal128-go | bid754 | Intel C | decQuad C |
 |---|--:|--:|--:|--:|--:|
-| Add, amounts | 4.9 | 9.4 | 34.3 | 24.7 | 28.9 |
-| Add, 34-digit values | 11.9 | 44.3 | 64.5 | 33.5 | 51.7 |
-| Subtract, 34-digit values | 12.6 | 44.6 | 67.0 | 34.4 | 54.9 |
-| Multiply, amounts | 2.2 | 3.6 | 40.7 | 23.0 | 33.1 |
-| Multiply, 34-digit values | 12.6 | 41.6 | 153 | 47.7 | 52.7 |
-| Divide, amounts | 13.1 | 50.6 | 166 | 39.8 | 76.8 |
-| Divide, 34-digit values | 21.9 | 61.6 | 172 | 38.8 | 188 |
-| Less than, amounts | 2.5 | 14.3 | 14.6 | 5.8 | 17.1 |
-| Less than, 34-digit values | 5.4 | 14.9 | 22.5 | 9.2 | 15.8 |
+| Add, amounts | 6.44 | 7.49 | 34.6 | 25.3 | 29.9 |
+| Add, 34-digit values | 11.8 | 15.5 | 66.2 | 34.8 | 53.9 |
+| Subtract, 34-digit values | 12.2 | 15.6 | 69.1 | 35.3 | 56.5 |
+| Multiply, amounts | 2.03 | 3.70 | 41.6 | 23.6 | 33.7 |
+| Multiply, 34-digit values | 13.7 | 13.5 | 158 | 49.0 | 54.7 |
+| Divide, amounts | 13.2 | 16.6 | 172 | 40.9 | 79.8 |
+| Divide, 34-digit values | 21.8 | 35.6 | 179 | 40.2 | 194 |
+| Less than, amounts | 7.10 | 14.8 | 15.0 | 6.11 | 17.8 |
+| Less than, 34-digit values | 5.91 | 15.4 | 23.4 | 9.45 | 16.2 |
 
-The built-in type is the fastest of the five on every random-operand row,
-by a factor of 1.6 to 3.3 over the next candidate, and on 18 of the 20
-fixed rows. decQuad is ahead on formatting 34 digits (6.0 against 9.8 ns),
-where its densely packed decimal encoding gives it the digits for free:
-each ten bits are three characters by a table, where a binary coefficient
-has to be divided. Formatting a money amount is level with Intel's C
-library within the spread of the rounds (5.17 against 5.07 ns; the
-previous run had 5.07 against 5.08), and Intel's library writes
-`+123456E-2` where the built-in type places the point, `1234.56`. Three rows on
-which Intel's library led before the second survey are now the built-in
-type's: far-exponent addition (7.0 ns to 4.3, against 6.3), the refused
-quantize of a 34-digit value (3.7 to 2.4, against 2.9) and the comparison
-of two 34-digit values (4.3 to 3.7, against 4.0). Of the rows the harness
-measures and this table leaves out, one has another library ahead:
-quantizing `1.23456789E+30` to two places, a word scaled by 24 digits,
-3.3 ns against Intel's 3.2.
+The built-in type is the fastest of the five on 7 of the 9 random-operand
+rows and on 14 of the 20 fixed rows. decimal128-go, whose `main` gained
+42 commits between the two runs, is 34–68% faster than before on most
+34-digit and division rows. It is ahead on dividing two 34-digit values
+(15.4 against 19.7 ns), level on dividing two money amounts (7.76 against
+7.89) and on multiplying random 34-digit values (13.5 against 13.7).
+Intel's library is ahead on comparing amounts drawn at random (6.11
+against 7.10), on comparing two 34-digit values (4.09 against 4.25) and on
+formatting a money amount (5.29 against 5.87), where it writes
+`+123456E-2` and the built-in type places the point, `1234.56`. decQuad is
+ahead on parsing and formatting 34 digits (19.4 against 20.3 ns, and 6.43
+against 10.9), where its densely packed decimal encoding gives it the
+digits for free: each ten bits are three characters by a table, where a
+binary coefficient has to be divided. Of the rows the harness measures and
+this table leaves out, quantizing `1.23456789E+30` to two places, a word
+scaled by 24 digits, takes 5.44 ns against Intel's 3.04 and
+decimal128-go's 5.40.
+
+Against the earlier run, the built-in type's largest moves are on
+`decimal128`'s new kernel: comparing amounts drawn at random rose from 2.5
+to 7.10 ns, adding them from 4.9 to 6.44, parsing a money amount from 6.0
+to 7.93 and 34 digits from 16.4 to 20.3, and formatting by 11–13%;
+comparing two money amounts fell from 1.72 to 0.80 and quantizing one from
+0.82 to 0.64.
+
+The next two paragraphs describe the BID kernel as it was tuned through
+43fbd4bf6d, which `decimal64` still uses; `decimal128`'s arithmetic is now
+the UBD kernel.
 
 Two costs were taken knowingly. A division that is not exact pays about a
 tenth for the test that finds exact quotients, which are the usual result
@@ -2719,28 +2800,35 @@ comparison executes equivalent invoice or ledger rules through compiled
 user code, including parsing, rounding, accumulation and formatting. The
 UW-Madison decimal application benchmarks, as ported to Go by
 migueldecimal128 (GPL; run in a separate clone, results only in
-[`research/perf-compare/results/uw-madison-fork.md`](research/perf-compare/results/uw-madison-fork.md)),
+[`research/perf-compare/results/uw-madison-d6ca40c174.md`](research/perf-compare/results/uw-madison-d6ca40c174.md);
+the previous run is in
+[`uw-madison-fork.md`](research/perf-compare/results/uw-madison-fork.md)),
 ran with an adapter over the built-in type that uses only the operators,
 `math/decimal` and `strconv`, on this machine, all libraries interleaved in
 one session, every correctness gate passing (75 of 75). Compute time in ns
-per record, median of three sessions at the pin (load 12.1 to 13.5), with
-decimal128-go at `da6575c`, the head of its `main` on 2026-11-14:
+per record, median of three sessions at d6ca40c174 (load 4.5 to 7.2), with
+decimal128-go at `861751b`, the head of its `main` on 2026-11-29, and the
+harness at the same commit as before, its two adapters for the fork moved
+to the renamed rounding directions; the earlier figure is the previous
+run, at 61de57f7d1 with decimal128-go at `da6575c` (load 12.1 to 13.5):
 
 | Benchmark | built-in `decimal128` | decimal128-go | bid754 | built-in, before tuning |
 |---|--:|--:|--:|--:|
-| Euro conversion | 731 | 872 | 2,502 | 1,765 |
-| Tax, federal | 2,025 | 2,576 | 10,538 | 5,419 |
-| Tax, CA | 410 | 463 | 2,064 | 1,135 |
-| Tax, NC | 651 | 781 | 3,235 | 1,739 |
-| Banking | 594 | 872 | not supported | could not run |
-| Risk management | 5,825 | 14,419 | not supported | could not run |
-| Telco | 28.3 | 82.3 | not supported | 166 |
+| Euro conversion | 731 → 760 | 872 → 727 | 2,502 → 2,355 | 1,765 |
+| Tax, federal | 2,025 → 1,874 | 2,576 → 2,038 | 10,538 → 9,496 | 5,419 |
+| Tax, CA | 410 → 383 | 463 → 389 | 2,064 → 1,849 | 1,135 |
+| Tax, NC | 651 → 613 | 781 → 633 | 3,235 → 2,990 | 1,739 |
+| Banking | 594 → 601 | 872 → 741 | not supported | could not run |
+| Risk management | 5,825 → 5,177 | 14,419 → 12,481 | not supported | could not run |
+| Telco | 28.3 → 26.7 | 82.3 → 85.5 | not supported | 166 |
 
-decimal128-go takes 13–47% longer than the built-in type on euro, tax
-and banking, 2.5× as long on risk management and 2.9× on telco; the
-built-in type is 3.4–5.2× faster than bid754 where bid754 runs; the tuning made it 2.4–2.8×
-faster on the four benchmarks it could run before and 5.9× on telco. The
-last column is from an earlier session (2026-11-09). Banking and risk
+bid754 did not change between the runs and reads 6–10% faster, which is
+the difference in the machine's load. decimal128-go is now 4% faster than
+the built-in type on euro conversion; it takes 2–9% longer on tax, 23%
+longer on banking, 2.4× as long on risk management and 3.2× on telco. The
+built-in type is 3.1–5.1× faster than bid754 where bid754 runs; the tuning
+made it 2.3–3.0× faster on the four benchmarks it could run before and
+6.2× on telco. The last column is from an earlier session (2026-11-09). Banking and risk
 management need `Compound`, `Pown`, `Pow` and `Log10`, which `math/decimal`
 has had since a403f0b413 and which the two pins since made faster
 (banking was 794 there and risk management 10,521; 629 and 5,979 at
@@ -2763,30 +2851,33 @@ coefficients; every other result is computed in a small multiple-precision
 binary arithmetic, to a precision that doubles until the result's digits
 are certain, and rounded once by the kernel. That arithmetic keeps its
 numbers on the stack, so a call allocates nothing unless a result needs a
-third evaluation. Medians of 8 runs of `BenchmarkElementary` at the pin on
-the same machine (load 13 to 41), `decimal128`, beside the medians after
-the first pass, at 26bb881500, and before either, at a403f0b413, where
-the last eight rows allocated:
+third evaluation. Medians of 8 runs of `BenchmarkElementary` at d6ca40c174
+on the same machine (load 3.8 to 5.2), `decimal128`, beside the medians at
+61de57f7d1 (load 13 to 41), after the first pass, at 26bb881500, and
+before either, at a403f0b413, where the last eight rows allocated. No row
+allocates at d6ca40c174.
 
-| Function, operands | Time | After the first pass | Before tuning |
-|---|--:|--:|--:|
-| `Ldexp(amount, 2)`, then `ScaleB` | 8.5 ns | 8.0 ns | 7.9 ns |
-| `Logb(amount)`, then `LogB` | 10.6 ns | 9.8 ns | 9.9 ns |
-| `Nextafter(amount, +Inf)`, then `NextUp` | 14.6 ns | 13.8 ns | 13.7 ns |
-| `Pown(x, 3)`, exact result | 23 ns | 22 ns | 22 ns |
-| `Sqrt(x)`, exact result | 0.36 µs | 0.35 µs | 0.35 µs |
-| `Pown(1 + rate, 360)` | 0.25 µs | 0.40 µs | 0.73 µs |
-| `Compound(rate, 360)` | 0.26 µs | 0.41 µs | 0.75 µs |
-| `Sqrt(amount)` | 0.75 µs | 0.77 µs | 1.3 µs |
-| `Exp(rate)` | 1.2 µs | 1.2 µs | 2.9 µs |
-| `Log(amount)` | 2.1 µs | 2.1 µs | 5.3 µs |
-| `Log10(amount)` | 2.1 µs | 2.1 µs | 5.6 µs |
-| `Rootn(1 + rate, 12)` | 2.6 µs | 2.6 µs | 6.7 µs |
-| `Pow(amount, rate)` | 3.3 µs | 3.3 µs | 8.6 µs |
+| Function, operands | d6ca40c174 | 61de57f7d1 | After the first pass | Before tuning |
+|---|--:|--:|--:|--:|
+| `Ldexp(amount, 2)`, then `ScaleB` | 7.0 ns | 8.5 ns | 8.0 ns | 7.9 ns |
+| `Logb(amount)`, then `LogB` | 10.2 ns | 10.6 ns | 9.8 ns | 9.9 ns |
+| `Nextafter(amount, +Inf)`, then `NextUp` | 20.6 ns | 14.6 ns | 13.8 ns | 13.7 ns |
+| `Pown(x, 3)`, exact result | 21 ns | 23 ns | 22 ns | 22 ns |
+| `Sqrt(x)`, exact result | 0.37 µs | 0.36 µs | 0.35 µs | 0.35 µs |
+| `Pown(1 + rate, 360)` | 0.26 µs | 0.25 µs | 0.40 µs | 0.73 µs |
+| `Compound(rate, 360)` | 0.26 µs | 0.26 µs | 0.41 µs | 0.75 µs |
+| `Sqrt(amount)` | 0.77 µs | 0.75 µs | 0.77 µs | 1.3 µs |
+| `Exp(rate)` | 1.19 µs | 1.2 µs | 1.2 µs | 2.9 µs |
+| `Log(amount)` | 2.11 µs | 2.1 µs | 2.1 µs | 5.3 µs |
+| `Log10(amount)` | 2.13 µs | 2.1 µs | 2.1 µs | 5.6 µs |
+| `Rootn(1 + rate, 12)` | 2.68 µs | 2.6 µs | 2.6 µs | 6.7 µs |
+| `Pow(amount, rate)` | 3.36 µs | 3.3 µs | 3.3 µs | 8.6 µs |
 
 An integer power is repeated squaring; the others go through a logarithm
 series. The second pass is on the integer powers alone, and the rows it
-did not touch differ from the first pass's by the spread of sessions.
+did not touch differ from the first pass's by the spread of sessions. At
+d6ca40c174, under the UBD kernel, `Nextafter` rose from 14.6 to 20.6 ns and
+`Ldexp` fell from 8.5 to 7.0; the other rows are within 4% of 61de57f7d1.
 Timed in place in the risk-management benchmark, an integer power takes
 0.22 µs against decimal128-go's 0.25 (at `da6575c`); after the first pass it took 0.34
 and was the one call in which the built-in type was the slower. The
@@ -2841,10 +2932,19 @@ before the types appear in default builds.
 
 ## Open issues
 
-1. **`decimal32`**: This proposal does not include `decimal32`.
-   No workload evidence is supplied for adding a third width,
-   and omitting it reduces implementation and verification work.
-   If there is demand, it could be added later.
+1. **Widths**: The application measurements of
+   [#48](https://github.com/marcelocantos/go-decimal-proposal/issues/48)
+   (see [Why not just decimal128?](#why-not-just-decimal128))
+   found `decimal64` slower than `decimal128` on average,
+   and its storage advantage confined to working sets
+   that fit a cache only at 8 bytes per value.
+   The proposal keeps both widths.
+   The alternative is `decimal128` alone in the first release,
+   with `math/decimal` conversions between it and the decimal32 and decimal64
+   interchange encodings, and `decimal64` added later if a workload needs it.
+   `decimal32` is not proposed as an arithmetic type:
+   no workload evidence is supplied for it,
+   and it could be added later if there is demand.
 
 2. **Performance tuning**: The kernel has been profiled and tuned
    (see [Performance](#performance)) and compared with Intel's C library,

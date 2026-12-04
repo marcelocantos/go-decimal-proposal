@@ -1,0 +1,184 @@
+goos: darwin
+goarch: arm64
+pkg: math/decimal
+cpu: Apple M4 Max
+BenchmarkElementary/Sqrt/128-16         	 1544322	       744.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Sqrt/128/exact-16   	 3398737	       352.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Sqrt/64-16          	 1559624	       773.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Exp/128-16          	 1000000	      1187 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Log/128-16          	  565413	      2104 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Log10/128-16        	  566282	      2114 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pow/128-16          	  358760	      3334 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128-16         	 4701992	       257.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128/exact-16   	58141294	        20.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/128-16     	 4552873	       261.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/64-16      	 4664250	       258.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128/quotient-16         	 7561364	       156.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pow/128/twelfth-16           	  435346	      2724 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/128/quotient-16     	 2383311	       502.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Rootn/128-16                 	  451854	      2663 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Ldexp/128-16                 	176762137	         6.968 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Logb/128-16                  	100000000	        10.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Nextafter/128-16             	60010377	        20.13 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: math/decimal
+cpu: Apple M4 Max
+BenchmarkElementary/Sqrt/128-16         	 1519366	       772.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Sqrt/128/exact-16   	 3136884	       382.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Sqrt/64-16          	 1578915	       771.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Exp/128-16          	 1000000	      1189 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Log/128-16          	  564253	      2093 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Log10/128-16        	  559840	      2141 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pow/128-16          	  358646	      3356 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128-16         	 4706758	       257.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128/exact-16   	55151070	        20.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/128-16     	 4509609	       264.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/64-16      	 4648426	       258.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128/quotient-16         	 7630988	       157.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pow/128/twelfth-16           	  438998	      2740 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/128/quotient-16     	 2380238	       503.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Rootn/128-16                 	  455222	      2668 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Ldexp/128-16                 	172063690	         6.984 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Logb/128-16                  	100000000	        10.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Nextafter/128-16             	57247470	        20.59 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: math/decimal
+cpu: Apple M4 Max
+BenchmarkElementary/Sqrt/128-16         	 1563778	       763.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Sqrt/128/exact-16   	 3335204	       361.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Sqrt/64-16          	 1546759	       793.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Exp/128-16          	 1000000	      1187 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Log/128-16          	  570349	      2105 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Log10/128-16        	  563317	      2118 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pow/128-16          	  359484	      3338 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128-16         	 4660789	       259.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128/exact-16   	57860604	        20.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/128-16     	 4550137	       264.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/64-16      	 4636065	       258.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128/quotient-16         	 7744574	       160.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pow/128/twelfth-16           	  435709	      2720 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/128/quotient-16     	 2386449	       501.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Rootn/128-16                 	  451562	      2657 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Ldexp/128-16                 	170836237	         6.997 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Logb/128-16                  	100000000	        10.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Nextafter/128-16             	54873238	        20.78 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: math/decimal
+cpu: Apple M4 Max
+BenchmarkElementary/Sqrt/128-16         	 1502976	       794.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Sqrt/128/exact-16   	 3073305	       389.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Sqrt/64-16          	 1509908	       795.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Exp/128-16          	 1000000	      1186 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Log/128-16          	  565526	      2110 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Log10/128-16        	  562341	      2120 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pow/128-16          	  354897	      3358 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128-16         	 4628116	       258.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128/exact-16   	57649464	        21.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/128-16     	 4520664	       264.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/64-16      	 4607718	       256.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128/quotient-16         	 7672490	       157.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pow/128/twelfth-16           	  439156	      2721 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/128/quotient-16     	 2421115	       503.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Rootn/128-16                 	  441921	      2684 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Ldexp/128-16                 	172516668	         6.924 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Logb/128-16                  	100000000	        10.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Nextafter/128-16             	60055677	        20.16 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: math/decimal
+cpu: Apple M4 Max
+BenchmarkElementary/Sqrt/128-16         	 1531023	       774.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Sqrt/128/exact-16   	 3164108	       371.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Sqrt/64-16          	 1552213	       770.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Exp/128-16          	 1000000	      1176 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Log/128-16          	  558506	      2113 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Log10/128-16        	  571447	      2097 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pow/128-16          	  362319	      3357 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128-16         	 4618340	       259.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128/exact-16   	55520425	        20.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/128-16     	 4531602	       264.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/64-16      	 4623492	       259.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128/quotient-16         	 7650651	       157.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pow/128/twelfth-16           	  437463	      2736 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/128/quotient-16     	 2380206	       502.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Rootn/128-16                 	  444775	      2686 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Ldexp/128-16                 	171970328	         6.978 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Logb/128-16                  	100000000	        10.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Nextafter/128-16             	55105060	        20.69 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: math/decimal
+cpu: Apple M4 Max
+BenchmarkElementary/Sqrt/128-16         	 1557432	       773.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Sqrt/128/exact-16   	 3238780	       365.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Sqrt/64-16          	 1571199	       767.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Exp/128-16          	 1000000	      1190 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Log/128-16          	  564794	      2124 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Log10/128-16        	  563943	      2138 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pow/128-16          	  357513	      3371 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128-16         	 4629561	       258.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128/exact-16   	57304764	        20.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/128-16     	 4537268	       264.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/64-16      	 4637078	       259.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128/quotient-16         	 7666826	       157.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pow/128/twelfth-16           	  437852	      2744 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/128/quotient-16     	 2387541	       503.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Rootn/128-16                 	  447768	      2689 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Ldexp/128-16                 	173083548	         6.980 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Logb/128-16                  	100000000	        10.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Nextafter/128-16             	57834229	        20.51 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: math/decimal
+cpu: Apple M4 Max
+BenchmarkElementary/Sqrt/128-16         	 1563121	       767.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Sqrt/128/exact-16   	 3335179	       370.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Sqrt/64-16          	 1550427	       770.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Exp/128-16          	 1000000	      1189 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Log/128-16          	  558906	      2124 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Log10/128-16        	  566191	      2135 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pow/128-16          	  364683	      3354 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128-16         	 4664658	       258.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128/exact-16   	55812112	        21.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/128-16     	 4559434	       261.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/64-16      	 4637517	       257.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128/quotient-16         	 7618881	       156.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pow/128/twelfth-16           	  440565	      2727 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/128/quotient-16     	 2388008	       499.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Rootn/128-16                 	  454111	      2684 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Ldexp/128-16                 	171616930	         6.984 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Logb/128-16                  	100000000	        10.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Nextafter/128-16             	58030936	        20.27 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: math/decimal
+cpu: Apple M4 Max
+BenchmarkElementary/Sqrt/128-16         	 1556962	       771.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Sqrt/128/exact-16   	 3218218	       377.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Sqrt/64-16          	 1570760	       774.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Exp/128-16          	 1000000	      1188 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Log/128-16          	  568076	      2102 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Log10/128-16        	  583452	      2130 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pow/128-16          	  356086	      3333 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128-16         	 4742980	       258.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128/exact-16   	57677518	        20.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/128-16     	 4589684	       260.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/64-16      	 4561420	       254.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pown/128/quotient-16         	 7593246	       156.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Pow/128/twelfth-16           	  439750	      2742 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Compound/128/quotient-16     	 2389375	       501.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Rootn/128-16                 	  445674	      2690 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Ldexp/128-16                 	171580623	         6.995 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Logb/128-16                  	100000000	        10.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkElementary/Nextafter/128-16             	58666916	        21.05 ns/op	       0 B/op	       0 allocs/op
+PASS
