@@ -2,7 +2,8 @@
 
 Original proposal: Mura Li ([@typeless](https://github.com/typeless))
 
-Design document: Marcelo Cantos (marcelo.cantos@gmail.com)
+Design document: Marcelo Cantos (marcelo.cantos@gmail.com) and
+Michael Howard ([MiguelDecimal128](https://github.com/migueldecimal128))
 
 Last updated: 2026-12-04
 
@@ -97,6 +98,7 @@ This is a long document. Depending on your interest:
 - [Compatibility](#compatibility)
 - [Implementation](#implementation)
 - [Open issues](#open-issues)
+- [Authors](#authors)
 - [Acknowledgements](#acknowledgements)
 
 ## Links
@@ -644,7 +646,7 @@ laid out or XORed so that all bits clear means zero
 In software `decimal64` is BID XORed with the encoding of `0E+0`,
 and `decimal128` is
 [UBD](https://migueldecimal128.github.io/decimal128-www/whitepapers/ubd.html),
-a layout of the same fields designed by MiguelDecimal128,
+a layout of the same fields designed by Michael Howard,
 in which the coefficient comes out with one mask, the exponent with one shift,
 and all bits clear is already `0E+0`.
 On the IBM targets both are DPD, XORed.
@@ -692,7 +694,7 @@ We propose both `decimal64` and `decimal128` because:
 We do not propose `decimal32` because its 7-digit precision
 is too limited for most practical applications.
 
-MiguelDecimal128 has since measured the performance case.
+Michael Howard has since measured the performance case.
 They ran five application programs,
 the UW-Madison decimal benchmarks and Cowlishaw's telco,
 as one Go program at either width on an Apple M3 Pro and an Intel Core i9
@@ -712,7 +714,7 @@ while sequential loops and sorting were level or favoured `decimal128`.
 None of the five programs works on large in-memory columns,
 the case named in point 1.
 
-MiguelDecimal128 concludes that the measurements do not support
+Michael Howard concludes that the measurements do not support
 the performance argument for `decimal64`,
 and suggests that the first release provide `decimal128`
 with conversions to and from the decimal32 and decimal64
@@ -2277,7 +2279,7 @@ The changes are distributed as follows:
 
 `internal/bid` is the one kernel.
 `decimal64`'s arithmetic is generated from width-generic templates and works
-on BID; `decimal128`'s is the UBD kernel, written by MiguelDecimal128,
+on BID; `decimal128`'s is the UBD kernel, written by Michael Howard,
 behind which the BID entry points are conversions.
 The runtime, `strconv`, `math/decimal`, `testing/quick`
 and the compiler's constant encoding and fast paths go through it directly,
@@ -3070,6 +3072,49 @@ before the types appear in default builds.
     as `math/rand` has none (issue 3). They are follow-ups, not part of this
     proposal.
 
+## Authors
+
+Marcelo Cantos designed the language change: the types, the specification
+text, the standard-library API and the decisions in this document, which are
+his.
+
+Michael Howard ([MiguelDecimal128](https://github.com/migueldecimal128);
+[decimal128.com](https://www.decimal128.com),
+[LinkedIn](https://www.linkedin.com/in/miguel-decimal128-howard/)) contributed
+to the decimal implementation underneath it, not to the Go front end.
+He designed UBD, the layout in which the prototype stores `decimal128`
+([UBD](https://migueldecimal128.github.io/decimal128-www/whitepapers/ubd.html)),
+and wrote its kernel in `internal/bid`, the compiler's `decimal128` fast paths
+and the conversions in the runtime and `strconv`
+([UBD in a Compiler](https://migueldecimal128.github.io/decimal128-www/whitepapers/ubd-go.html),
+[marcelocantos/go#1](https://github.com/marcelocantos/go/pull/1), #7 and #8).
+He added IEEE 754-2019's comparison and classification operations to
+`math/decimal` (`TotalOrder`, `Class` and the clause 5.7.2 predicates) and
+checked the kernel against the Cairo University decimal128 vectors
+([marcelocantos/go#2](https://github.com/marcelocantos/go/pull/2)).
+His library [decimal128-go](https://github.com/migueldecimal128/decimal128-go)
+and his Go port of the UW-Madison decimal application benchmarks are the
+comparison points for the prototype's performance figures.
+
+### Where the authors differ
+
+Michael Howard's general position is that where a choice is open, the decimal
+types should follow IEEE 754-2019, so that Go leads other languages in
+adopting decimal floating point.
+He differs from this document on three points:
+
+- **Widths** ([open issue 1](#open-issues)): he would release `decimal128`
+  alone first, with conversions to and from the decimal32 and decimal64
+  interchange encodings, and add `decimal64` when a measured workload needs it
+  ([Why not just decimal128?](#why-not-just-decimal128), [#48](https://github.com/marcelocantos/go-decimal-proposal/issues/48)).
+- **Hexadecimal input**: he would not read it.
+  IEEE 754-2019 defines hexadecimal-significand text for binary formats only
+  (clauses 5.4.3 and 5.12.3), and a decimal value has no use for a
+  binary-scaled significand ([#50](https://github.com/marcelocantos/go-decimal-proposal/issues/50)).
+- **NaN text** ([open issue 7](#open-issues)): he favours clause
+  5.12.1's forms, reading "snan" as a signalling NaN and accepting a payload,
+  as the General Decimal Arithmetic and Python's `decimal` do.
+
 ## Acknowledgements
 
 This design document builds on
@@ -3080,14 +3125,3 @@ shaped the direction of this proposal —
 in particular the argument for built-in types over a library
 and the focus on IEEE 754 conformance.
 Thanks to all who contributed to that discussion.
-
-MiguelDecimal128 ([@migueldecimal128](https://github.com/migueldecimal128))
-designed UBD, the layout in which the prototype stores `decimal128`
-([UBD](https://migueldecimal128.github.io/decimal128-www/whitepapers/ubd.html)),
-and wrote its kernel in `internal/bid`, the compiler's `decimal128` fast paths
-and the conversions in the runtime and `strconv`
-([UBD in a Compiler](https://migueldecimal128.github.io/decimal128-www/whitepapers/ubd-go.html),
-[marcelocantos/go#1](https://github.com/marcelocantos/go/pull/1)).
-His library [decimal128-go](https://github.com/migueldecimal128/decimal128-go)
-and his Go port of the UW-Madison decimal application benchmarks
-are the comparison points in [Performance](#performance).
