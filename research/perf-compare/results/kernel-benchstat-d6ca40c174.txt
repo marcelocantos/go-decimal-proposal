@@ -1,0 +1,811 @@
+goos: darwin
+goarch: arm64
+pkg: internal/bid
+cpu: Apple M4 Max
+                                            │      old      │                   new                   │
+                                            │    sec/op     │    sec/op      vs base                  │
+Kernel/Add/64/mixed-16                         5.738n ±  1%    5.034n ±  2%   -12.25% (p=0.000 n=8)
+Kernel/Add/128/mixed-16                        6.204n ±  1%    9.704n ±  2%   +56.43% (p=0.000 n=8)
+Kernel/Add/float64/mixed-16                   0.9447n ±  3%   0.9724n ±  2%    +2.93% (p=0.001 n=8)
+Kernel/Add/64/far-16                           5.513n ±  3%    5.383n ±  6%    -2.35% (p=0.030 n=8)
+Kernel/Add/128/far-16                          6.349n ±  2%    9.405n ±  3%   +48.14% (p=0.000 n=8)
+Kernel/Add/float64/far-16                     0.9362n ±  4%   0.9648n ±  3%    +3.05% (p=0.038 n=8)
+Kernel/Sub/64/mixed-16                         6.200n ± 13%    6.309n ±  6%         ~ (p=0.505 n=8)
+Kernel/Sub/128/mixed-16                        6.877n ±  2%   10.160n ±  2%   +47.73% (p=0.000 n=8)
+Kernel/Sub/float64/mixed-16                   0.9256n ±  2%   0.9748n ±  3%    +5.31% (p=0.000 n=8)
+Kernel/Mul/64/mixed-16                         6.250n ±  4%    3.694n ±  4%   -40.90% (p=0.000 n=8)
+Kernel/Mul/128/mixed-16                        6.864n ±  2%   12.900n ±  1%   +87.94% (p=0.000 n=8)
+Kernel/Mul/float64/mixed-16                   0.9456n ±  2%   0.9735n ±  3%    +2.96% (p=0.002 n=8)
+Kernel/Div/64/inexact-16                       8.854n ±  7%    5.099n ±  3%   -42.40% (p=0.000 n=8)
+Kernel/Div/128/inexact-16                      17.97n ±  2%    25.05n ±  4%   +39.39% (p=0.000 n=8)
+Kernel/Div/float64/inexact-16                 0.9196n ±  1%   0.9730n ±  2%    +5.80% (p=0.000 n=8)
+Kernel/Div/64/exact-16                         8.313n ±  2%    5.817n ±  3%   -30.03% (p=0.000 n=8)
+Kernel/Div/128/exact-16                        3.974n ±  1%    7.723n ±  3%   +94.31% (p=0.000 n=8)
+Kernel/Div/float64/exact-16                   0.9149n ±  2%   0.9520n ±  4%    +4.05% (p=0.002 n=8)
+Kernel/Div/64/widest-16                        8.846n ±  4%    5.691n ±  3%   -35.67% (p=0.000 n=8)
+Kernel/Div/128/widest-16                       18.35n ±  7%    25.19n ±  3%   +37.29% (p=0.000 n=8)
+Kernel/Div/float64/widest-16                  0.9280n ±  1%   0.9511n ±  2%    +2.49% (p=0.000 n=8)
+Kernel/Div/64/byzero-16                        2.584n ±  3%    2.417n ±  1%    -6.48% (p=0.000 n=8)
+Kernel/Div/128/byzero-16                       2.308n ±  1%    6.691n ±  4%  +189.97% (p=0.000 n=8)
+Kernel/Div/float64/byzero-16                  0.9542n ±  6%   0.9532n ±  4%         ~ (p=0.878 n=8)
+Kernel/Add/128/drawn-16                        11.70n ±  2%    23.34n ±  4%   +99.44% (p=0.000 n=8)
+Kernel/Sub/128/drawn-16                        12.07n ±  2%    23.59n ±  4%   +95.36% (p=0.000 n=8)
+Kernel/Mul/128/drawn-16                        13.29n ± 10%    23.87n ±  5%   +79.57% (p=0.000 n=8)
+Kernel/Div/128/drawn-16                        21.18n ±  1%    33.47n ±  4%   +57.99% (p=0.000 n=8)
+Kernel/Div/128/drawn-money-16                  13.57n ±  2%    18.18n ±  4%   +33.89% (p=0.000 n=8)
+Kernel/Less/128/drawn-16                       6.431n ±  1%   16.040n ±  3%  +149.44% (p=0.000 n=8)
+Kernel/FMA/64/mixed-16                         10.92n ±  1%    11.35n ±  2%    +3.99% (p=0.000 n=8)
+Kernel/FMA/128/mixed-16                        17.09n ±  1%    18.38n ±  2%    +7.52% (p=0.000 n=8)
+Kernel/FMA/float64/mixed-16                    1.267n ±  1%    1.306n ±  3%    +3.04% (p=0.002 n=8)
+Kernel/FMA/64/far-16                           7.918n ±  2%    8.243n ±  2%    +4.12% (p=0.001 n=8)
+Kernel/FMA/128/far-16                          8.531n ±  0%   12.835n ±  3%   +50.44% (p=0.000 n=8)
+Kernel/FMA/float64/far-16                      1.239n ±  0%    1.258n ±  2%    +1.57% (p=0.000 n=8)
+Kernel/Rem/64/money-16                         3.129n ±  3%    3.549n ±  3%   +13.42% (p=0.000 n=8)
+Kernel/Rem/128/money-16                        2.918n ±  4%    5.077n ±  3%   +74.01% (p=0.000 n=8)
+Kernel/Rem/float64/money-16                    29.44n ±  1%    30.18n ±  2%    +2.51% (p=0.000 n=8)
+Kernel/Mod/64/money-16                         3.042n ±  6%    3.296n ±  5%    +8.33% (p=0.001 n=8)
+Kernel/Mod/128/money-16                        2.605n ±  1%    5.046n ±  2%   +93.69% (p=0.000 n=8)
+Kernel/Mod/float64/money-16                    32.23n ±  1%    33.18n ±  1%    +2.95% (p=0.000 n=8)
+Kernel/Rem/64/smallgap-16                      2.932n ±  2%    3.248n ±  2%   +10.76% (p=0.000 n=8)
+Kernel/Rem/128/smallgap-16                     15.66n ±  1%    20.59n ±  3%   +31.48% (p=0.000 n=8)
+Kernel/Rem/float64/smallgap-16                 81.29n ±  1%    84.78n ±  2%    +4.29% (p=0.000 n=8)
+Kernel/Mod/64/smallgap-16                      3.030n ±  4%    3.393n ±  5%   +11.96% (p=0.000 n=8)
+Kernel/Mod/128/smallgap-16                     14.57n ±  0%    19.01n ±  3%   +30.47% (p=0.000 n=8)
+Kernel/Mod/float64/smallgap-16                 86.38n ±  1%    89.36n ±  1%    +3.45% (p=0.000 n=8)
+Kernel/Rem/64/maxgap-16                        30.71n ±  1%    31.71n ±  2%    +3.29% (p=0.000 n=8)
+Kernel/Rem/128/maxgap-16                       120.5n ±  1%    129.1n ±  3%    +7.14% (p=0.000 n=8)
+Kernel/Rem/float64/maxgap-16                   545.8n ±  1%    567.0n ±  3%    +3.88% (p=0.000 n=8)
+Kernel/Mod/64/maxgap-16                        30.52n ±  1%    31.56n ±  2%    +3.42% (p=0.000 n=8)
+Kernel/Mod/128/maxgap-16                       119.4n ±  2%    127.6n ±  3%    +6.91% (p=0.000 n=8)
+Kernel/Mod/float64/maxgap-16                   544.1n ±  0%    561.7n ±  4%    +3.24% (p=0.009 n=8)
+Kernel/RoundToIntegral/64/mixed-16             4.312n ±  2%    5.128n ±  6%   +18.92% (p=0.000 n=8)
+Kernel/RoundToIntegral/128/mixed-16            5.204n ±  1%    7.421n ±  3%   +42.63% (p=0.000 n=8)
+Kernel/RoundToIntegral/float64/mixed-16        1.866n ±  1%    1.920n ±  3%    +2.89% (p=0.003 n=8)
+Kernel/Quantize/64/mixed-16                    4.461n ±  4%    4.854n ±  3%    +8.82% (p=0.000 n=8)
+Kernel/Quantize/128/mixed-16                   5.329n ±  1%    8.144n ±  2%   +52.84% (p=0.000 n=8)
+Kernel/Reduce/64/mixed-16                      4.810n ±  0%    5.119n ±  3%    +6.43% (p=0.000 n=8)
+Kernel/Reduce/128/mixed-16                     10.21n ±  4%    10.77n ±  3%    +5.54% (p=0.015 n=8)
+Kernel/SameQuantum/64/mixed-16                 2.448n ±  2%    2.512n ±  3%    +2.61% (p=0.047 n=8)
+Kernel/SameQuantum/128/mixed-16                2.444n ±  1%    3.209n ±  2%   +31.30% (p=0.000 n=8)
+Kernel/Quantum/64/mixed-16                     3.143n ±  1%    3.509n ±  2%   +11.61% (p=0.000 n=8)
+Kernel/Quantum/128/mixed-16                    3.334n ±  2%    3.485n ±  5%         ~ (p=0.061 n=8)
+Kernel/Min/64/mixed-16                         6.872n ± 12%    7.367n ±  3%         ~ (p=0.382 n=8)
+Kernel/Min/128/mixed-16                       10.225n ±  8%    9.619n ±  3%         ~ (p=0.065 n=8)
+Kernel/Min/float64/mixed-16                    1.669n ±  1%    1.754n ±  3%    +5.09% (p=0.000 n=8)
+Kernel/Max/64/mixed-16                         6.857n ±  1%    7.420n ±  2%    +8.21% (p=0.000 n=8)
+Kernel/Max/128/mixed-16                       10.195n ±  6%    9.651n ±  2%    -5.33% (p=0.010 n=8)
+Kernel/Max/float64/mixed-16                    1.711n ±  1%    1.750n ±  3%         ~ (p=0.099 n=8)
+Kernel/Equal/64/mixed-16                       4.426n ±  2%    4.559n ±  2%    +3.03% (p=0.000 n=8)
+Kernel/Equal/128/mixed-16                      5.215n ±  2%    7.341n ±  3%   +40.79% (p=0.000 n=8)
+Kernel/Equal/float64/mixed-16                  1.020n ±  3%    1.060n ±  2%    +3.97% (p=0.010 n=8)
+Kernel/Less/64/mixed-16                        4.514n ±  1%    4.529n ±  4%         ~ (p=0.937 n=8)
+Kernel/Less/128/mixed-16                       5.415n ±  2%    7.061n ±  3%   +30.40% (p=0.000 n=8)
+Kernel/Less/float64/mixed-16                   1.013n ±  1%    1.060n ±  2%    +4.69% (p=0.000 n=8)
+Kernel/LessEqual/64/mixed-16                   4.426n ±  2%    4.563n ±  2%    +3.11% (p=0.000 n=8)
+Kernel/LessEqual/128/mixed-16                  5.546n ±  4%    7.059n ±  1%   +27.29% (p=0.000 n=8)
+Kernel/LessEqual/float64/mixed-16              1.017n ±  1%    1.069n ±  1%    +5.06% (p=0.000 n=8)
+Kernel/Compare/64/mixed-16                     3.869n ±  3%    3.956n ±  2%    +2.24% (p=0.002 n=8)
+Kernel/Compare/128/mixed-16                    5.022n ±  2%    7.112n ±  2%   +41.63% (p=0.000 n=8)
+Kernel/Compare/float64/mixed-16                2.407n ±  4%    2.381n ±  2%         ~ (p=0.574 n=8)
+Kernel/TotalOrder/64/mixed-16                  4.868n ±  3%    5.329n ±  2%    +9.46% (p=0.000 n=8)
+Kernel/TotalOrder/128/mixed-16                 5.755n ±  3%    7.595n ±  2%   +31.96% (p=0.000 n=8)
+Kernel/AddSlow/128/mixed-16                    6.228n ±  2%
+Kernel/SubSlow/128/mixed-16                    6.681n ±  2%
+Kernel/MulSlow/128/mixed-16                    6.938n ±  1%
+Kernel/EqualSlow/128/mixed-16                  5.072n ±  2%
+Kernel/LessSlow/128/mixed-16                   5.244n ±  3%
+Kernel/LessEqualSlow/128/mixed-16              5.192n ±  1%
+Kernel/Key/64/mixed-16                         3.984n ±  1%    3.990n ±  1%         ~ (p=0.223 n=8)
+Kernel/Key/128/mixed-16                        7.248n ±  2%    6.456n ±  2%   -10.93% (p=0.000 n=8)
+Kernel/Unpack/64/mixed-16                      1.615n ±  1%    1.670n ±  1%    +3.37% (p=0.000 n=8)
+Kernel/Unpack/128/mixed-16                     1.809n ±  1%    1.876n ±  2%    +3.68% (p=0.000 n=8)
+Kernel/Pack/64/mixed-16                       0.8316n ±  2%   0.8520n ±  5%         ~ (p=0.721 n=8)
+Kernel/Pack/128/mixed-16                      0.7820n ± 11%   0.8158n ±  6%         ~ (p=0.065 n=8)
+Kernel/IsNaN/64/mixed-16                      0.9311n ±  9%   0.8428n ± 28%         ~ (p=0.161 n=8)
+Kernel/IsNaN/128/mixed-16                     0.8459n ±  9%   0.8512n ± 18%         ~ (p=0.645 n=8)
+Kernel/IsNaN/float64/mixed-16                 0.7769n ±  1%   0.7964n ±  2%    +2.51% (p=0.001 n=8)
+Kernel/IsSignaling/64/mixed-16                0.9501n ± 13%   0.9428n ± 17%         ~ (p=0.959 n=8)
+Kernel/IsSignaling/128/mixed-16                1.028n ±  8%    1.023n ± 12%         ~ (p=0.699 n=8)
+Kernel/IsInf/64/mixed-16                      1.0325n ±  1%   0.8563n ± 17%   -17.06% (p=0.001 n=8)
+Kernel/IsInf/128/mixed-16                     1.0295n ±  3%   0.8242n ± 27%         ~ (p=0.105 n=8)
+Kernel/IsInf/float64/mixed-16                 0.7912n ±  1%   0.8197n ±  1%    +3.61% (p=0.000 n=8)
+Kernel/IsFinite/64/mixed-16                   0.7785n ±  1%   0.8033n ±  1%    +3.17% (p=0.000 n=8)
+Kernel/IsFinite/128/mixed-16                  0.7753n ±  1%   0.8037n ±  1%    +3.66% (p=0.000 n=8)
+Kernel/IsZero/64/mixed-16                      1.772n ±  8%    1.675n ±  1%    -5.47% (p=0.001 n=8)
+Kernel/IsZero/128/mixed-16                     2.800n ±  4%    2.906n ±  1%    +3.77% (p=0.009 n=8)
+Kernel/IsZero/float64/mixed-16                0.7762n ±  1%   0.8034n ±  1%    +3.51% (p=0.000 n=8)
+Kernel/IsSubnormal/64/mixed-16                 2.145n ±  0%    2.222n ±  1%    +3.61% (p=0.000 n=8)
+Kernel/IsSubnormal/128/mixed-16                3.510n ±  4%    3.240n ±  2%    -7.72% (p=0.000 n=8)
+Kernel/IsCanonical/64/mixed-16                 1.344n ±  1%    1.385n ±  1%    +3.09% (p=0.000 n=8)
+Kernel/IsCanonical/128/mixed-16                1.375n ±  4%    1.443n ±  9%    +4.98% (p=0.038 n=8)
+Kernel/Signbit/64/mixed-16                    0.7744n ±  1%   0.8016n ±  2%    +3.51% (p=0.000 n=8)
+Kernel/Signbit/128/mixed-16                   0.7726n ±  1%   0.8034n ±  2%    +3.99% (p=0.000 n=8)
+Kernel/Signbit/float64/mixed-16               0.7761n ±  2%   0.8007n ±  2%    +3.18% (p=0.001 n=8)
+Kernel/Payload/64/mixed-16                     3.412n ± 11%    3.793n ±  2%   +11.17% (p=0.028 n=8)
+Kernel/Payload/128/mixed-16                    3.870n ±  1%    3.069n ±  2%   -20.71% (p=0.000 n=8)
+Kernel/NaNWithPayload/64/mixed-16              4.330n ±  2%    5.231n ±  3%   +20.81% (p=0.000 n=8)
+Kernel/NaNWithPayload/128/mixed-16             5.735n ±  6%    6.064n ±  3%    +5.75% (p=0.009 n=8)
+Kernel/SignalingNaNWithPayload/64/mixed-16     4.566n ±  4%    5.337n ±  3%   +16.89% (p=0.000 n=8)
+Kernel/SignalingNaNWithPayload/128/mixed-16    5.622n ±  2%    6.059n ±  3%    +7.78% (p=0.000 n=8)
+Kernel/Neg/64/mixed-16                        0.7663n ±  3%   1.0695n ±  3%   +39.57% (p=0.000 n=8)
+Kernel/Neg/128/mixed-16                       0.7848n ±  4%   0.8026n ±  1%         ~ (p=0.169 n=8)
+Kernel/Neg/float64/mixed-16                   0.7609n ±  2%   0.8014n ±  2%    +5.33% (p=0.000 n=8)
+Kernel/Abs/64/mixed-16                        0.7683n ±  2%   1.0710n ±  3%   +39.41% (p=0.000 n=8)
+Kernel/Abs/128/mixed-16                       0.7618n ±  3%   0.8007n ±  1%    +5.11% (p=0.007 n=8)
+Kernel/Abs/float64/mixed-16                   0.7769n ±  1%   0.8138n ±  2%    +4.76% (p=0.000 n=8)
+Kernel/CopySign/64/mixed-16                    1.033n ±  7%    1.071n ±  1%         ~ (p=0.061 n=8)
+Kernel/CopySign/128/mixed-16                   1.043n ±  3%    1.079n ±  1%    +3.40% (p=0.020 n=8)
+Kernel/CopySign/float64/mixed-16              0.9952n ±  1%   1.0530n ±  2%    +5.81% (p=0.000 n=8)
+Kernel/Round/64/exact-16                       2.329n ±  1%    2.403n ±  1%    +3.18% (p=0.000 n=8)
+Kernel/Round/128/exact-16                      2.598n ±  1%    4.006n ±  1%   +54.18% (p=0.000 n=8)
+Kernel/Round/64/inexact-16                     6.194n ±  2%    6.517n ±  4%    +5.21% (p=0.000 n=8)
+Kernel/Round/128/inexact-16                    9.378n ±  2%   11.375n ±  2%   +21.30% (p=0.000 n=8)
+Kernel/Round/64/wide-16                        5.913n ±  4%    6.162n ±  5%         ~ (p=0.105 n=8)
+Kernel/Round/128/wide-16                       9.080n ±  1%   10.800n ±  3%   +18.94% (p=0.000 n=8)
+Kernel/Round/64/subnormal-16                   6.244n ±  2%    6.638n ± 10%         ~ (p=0.083 n=8)
+Kernel/Round/128/subnormal-16                  9.390n ±  1%   11.620n ±  3%   +23.74% (p=0.000 n=8)
+Kernel/DPDFromBID/64/mixed-16                  4.043n ±  1%    4.128n ±  1%    +2.10% (p=0.000 n=8)
+Kernel/DPDFromBID/128/mixed-16                 7.994n ±  0%    8.290n ±  1%    +3.71% (p=0.000 n=8)
+Kernel/BIDFromDPD/64/mixed-16                  2.242n ±  1%    2.311n ±  1%    +3.08% (p=0.000 n=8)
+Kernel/BIDFromDPD/128/mixed-16                 3.539n ±  1%    3.721n ±  2%    +5.13% (p=0.000 n=8)
+Kernel/ToNative/64/mixed-16                   0.2626n ±  1%   0.2701n ±  2%    +2.84% (p=0.001 n=8)
+Kernel/ToNative/128/mixed-16                  0.3215n ±  1%   1.3570n ±  1%  +322.02% (p=0.000 n=8)
+Kernel/FromNative/64/mixed-16                 0.2600n ±  1%   0.2691n ±  1%    +3.50% (p=0.000 n=8)
+Kernel/FromNative/128/mixed-16                0.3217n ±  2%   1.0705n ±  2%  +232.76% (p=0.000 n=8)
+Kernel/Widen/64/mixed-16                       1.867n ±  1%    1.929n ±  2%    +3.35% (p=0.000 n=8)
+Kernel/Widen/float64/mixed-16                 0.2590n ±  0%   0.2673n ±  3%    +3.21% (p=0.000 n=8)
+Kernel/Narrow/128/mixed-16                     7.264n ±  4%    7.902n ±  3%    +8.78% (p=0.000 n=8)
+Kernel/Narrow/float64/mixed-16                0.2602n ±  1%   0.2674n ±  3%    +2.77% (p=0.002 n=8)
+Kernel/Int64To/64/mixed-16                     3.958n ±  3%    4.149n ±  1%    +4.83% (p=0.000 n=8)
+Kernel/Int64To/128/mixed-16                   0.7743n ±  1%   0.8000n ±  0%    +3.31% (p=0.000 n=8)
+Kernel/Int64To/float64/mixed-16               0.7835n ±  1%   0.8094n ±  1%    +3.29% (p=0.000 n=8)
+Kernel/Uint64To/64/mixed-16                    2.983n ±  1%    3.229n ±  5%    +8.28% (p=0.000 n=8)
+Kernel/Uint64To/128/mixed-16                  0.5147n ±  1%   0.2717n ±  1%   -47.20% (p=0.000 n=8)
+Kernel/Uint64To/float64/mixed-16              0.2645n ±  1%   0.2745n ±  4%    +3.76% (p=0.002 n=8)
+Kernel/Int64From/64/fraction-16                4.979n ±  4%    5.233n ±  9%         ~ (p=0.065 n=8)
+Kernel/Int64From/128/fraction-16               5.665n ±  7%    7.247n ±  9%   +27.91% (p=0.000 n=8)
+Kernel/Int64From/float64/fraction-16          0.7778n ±  1%   0.8013n ±  2%    +3.03% (p=0.000 n=8)
+Kernel/Uint64From/64/fraction-16               5.109n ±  5%    5.242n ±  6%         ~ (p=0.195 n=8)
+Kernel/Uint64From/128/fraction-16              6.071n ±  3%    7.674n ±  6%   +26.40% (p=0.000 n=8)
+Kernel/Uint64From/float64/fraction-16         0.7739n ±  0%   0.8040n ±  2%    +3.89% (p=0.000 n=8)
+Kernel/Float64To/64/integer-16                 4.267n ±  3%    4.455n ±  4%    +4.41% (p=0.010 n=8)
+Kernel/Float64To/128/integer-16                4.662n ±  1%    6.175n ±  3%   +32.45% (p=0.000 n=8)
+Kernel/Float64To/64/exact-fraction-16          5.001n ±  3%    5.204n ±  3%    +4.06% (p=0.003 n=8)
+Kernel/Float64To/128/exact-fraction-16         5.595n ±  8%    6.952n ±  1%   +24.26% (p=0.010 n=8)
+Kernel/Float64To/64/typical-16                 8.424n ±  3%    9.324n ±  1%   +10.68% (p=0.000 n=8)
+Kernel/Float64To/128/typical-16                11.49n ±  2%    13.97n ±  2%   +21.53% (p=0.000 n=8)
+Kernel/Float64To/64/typical-large-16           8.587n ±  4%    9.317n ±  3%    +8.51% (p=0.000 n=8)
+Kernel/Float64To/128/typical-large-16          11.80n ±  9%    14.00n ±  2%   +18.64% (p=0.000 n=8)
+Kernel/Float64To/64/1e23-16                    8.809n ±  2%    9.827n ±  3%   +11.55% (p=0.000 n=8)
+Kernel/Float64To/128/1e23-16                   4.605n ±  1%    6.121n ±  2%   +32.93% (p=0.000 n=8)
+Kernel/Float64To/64/2^500-16                   9.086n ±  3%    9.981n ±  3%    +9.85% (p=0.000 n=8)
+Kernel/Float64To/128/2^500-16                  13.86n ± 10%    15.36n ±  2%   +10.82% (p=0.010 n=8)
+Kernel/Float64To/64/max-16                     8.991n ±  3%    9.915n ±  2%   +10.28% (p=0.000 n=8)
+Kernel/Float64To/128/max-16                    13.41n ±  2%    15.32n ±  1%   +14.28% (p=0.000 n=8)
+Kernel/Float64To/64/2^-500-16                  9.028n ±  3%    9.779n ±  2%    +8.32% (p=0.010 n=8)
+Kernel/Float64To/128/2^-500-16                 12.47n ±  4%    14.49n ±  4%   +16.20% (p=0.000 n=8)
+Kernel/Float64To/64/min-subnormal-16           8.388n ±  1%    9.562n ±  3%   +14.01% (p=0.000 n=8)
+Kernel/Float64To/128/min-subnormal-16          11.74n ±  2%    14.17n ±  1%   +20.75% (p=0.000 n=8)
+Kernel/Float32To/64/integer-16                 4.230n ±  4%    4.519n ±  1%    +6.84% (p=0.000 n=8)
+Kernel/Float32To/128/integer-16                4.699n ±  5%    6.165n ±  1%   +31.20% (p=0.000 n=8)
+Kernel/Float32To/64/exact-fraction-16          4.881n ±  3%    5.244n ±  5%    +7.42% (p=0.001 n=8)
+Kernel/Float32To/128/exact-fraction-16         5.318n ±  2%    6.944n ±  2%   +30.58% (p=0.000 n=8)
+Kernel/Float32To/64/typical-16                 8.585n ±  3%    9.383n ±  3%    +9.30% (p=0.000 n=8)
+Kernel/Float32To/128/typical-16                5.428n ±  1%    6.966n ±  1%   +28.36% (p=0.000 n=8)
+Kernel/Float32To/64/typical-large-16           8.669n ±  2%    9.252n ±  2%    +6.72% (p=0.000 n=8)
+Kernel/Float32To/128/typical-large-16          5.470n ±  2%    6.968n ±  1%   +27.39% (p=0.000 n=8)
+Kernel/Float32To/64/1e23-16                    9.066n ±  2%    9.790n ±  2%    +7.99% (p=0.000 n=8)
+Kernel/Float32To/128/1e23-16                   4.636n ±  1%    6.141n ±  2%   +32.45% (p=0.000 n=8)
+Kernel/Float32To/64/max-16                     9.662n ±  1%   10.670n ±  3%   +10.43% (p=0.000 n=8)
+Kernel/Float32To/128/max-16                    10.56n ±  2%    12.67n ±  1%   +19.98% (p=0.000 n=8)
+Kernel/Float32To/64/min-subnormal-16           8.663n ±  2%    9.573n ±  2%   +10.51% (p=0.000 n=8)
+Kernel/Float32To/128/min-subnormal-16          12.05n ±  1%    14.17n ±  2%   +17.59% (p=0.000 n=8)
+Kernel/Float64From/64/short-16                 5.179n ±  1%    5.368n ±  2%    +3.66% (p=0.000 n=8)
+Kernel/Float64From/128/short-16                5.280n ±  2%    5.656n ±  2%    +7.13% (p=0.000 n=8)
+Kernel/Float32From/64/short-16                 5.239n ±  5%    5.625n ±  2%    +7.38% (p=0.006 n=8)
+Kernel/Float32From/128/short-16                5.181n ±  1%    5.647n ±  2%    +8.98% (p=0.000 n=8)
+Kernel/Float64From/64/long-16                  5.142n ±  3%    5.373n ±  3%    +4.48% (p=0.000 n=8)
+Kernel/Float64From/128/long-16                 6.692n ±  3%    7.258n ±  1%    +8.46% (p=0.000 n=8)
+Kernel/Float32From/64/long-16                  5.386n ±  5%    5.611n ±  2%    +4.18% (p=0.028 n=8)
+Kernel/Float32From/128/long-16                 6.459n ±  2%    6.990n ±  4%    +8.21% (p=0.000 n=8)
+Kernel/Float64From/64/subnormal-16             4.090n ±  2%    4.294n ±  1%    +5.01% (p=0.000 n=8)
+Kernel/Float64From/128/subnormal-16            10.07n ±  1%    10.61n ±  2%    +5.31% (p=0.000 n=8)
+Kernel/Float32From/64/subnormal-16             4.677n ±  1%    5.445n ±  3%   +16.41% (p=0.000 n=8)
+Kernel/Float32From/128/subnormal-16            4.173n ±  1%    4.778n ±  2%   +14.50% (p=0.000 n=8)
+Kernel/Float64From/64/directed-16              199.9n ±  4%    202.8n ±  6%         ~ (p=0.798 n=8)
+Kernel/Float64From/128/directed-16             374.7n ±  1%    392.4n ±  2%    +4.75% (p=0.000 n=8)
+Kernel/Float32From/64/directed-16              184.8n ±  7%    185.5n ±  9%         ~ (p=0.505 n=8)
+Kernel/Float32From/128/directed-16             361.6n ±  3%    380.9n ±  2%    +5.32% (p=0.011 n=8)
+Kernel/Float64From/64/directed-extreme-16      24.84µ ±  3%    25.28µ ±  1%         ~ (p=0.161 n=8)
+Kernel/Float64From/128/directed-extreme-16     25.42µ ±  2%    26.77µ ±  3%    +5.32% (p=0.000 n=8)
+Kernel/Float32From/64/directed-extreme-16      4.212n ±  4%    5.052n ±  7%   +19.94% (p=0.000 n=8)
+Kernel/Float32From/128/directed-extreme-16     4.358n ±  2%    4.647n ±  4%    +6.63% (p=0.000 n=8)
+Kernel/Float64From/64/far-16                   4.864n ±  3%    5.051n ±  2%    +3.84% (p=0.010 n=8)
+Kernel/Float64From/128/far-16                  5.361n ±  2%    5.940n ±  2%   +10.80% (p=0.000 n=8)
+Kernel/Float32From/64/far-16                   4.539n ±  6%    5.424n ±  3%   +19.50% (p=0.000 n=8)
+Kernel/Float32From/128/far-16                  5.319n ±  2%    5.929n ±  2%   +11.46% (p=0.000 n=8)
+Kernel/Float64From/128/drawn-16                10.91n ±  4%    11.46n ±  4%    +5.00% (p=0.021 n=8)
+Kernel/Float64From/128/drawn-large-16          10.58n ±  3%    11.27n ±  6%    +6.52% (p=0.002 n=8)
+Kernel/Parse/64/short-16                       4.634n ±  1%    4.864n ±  3%    +4.97% (p=0.000 n=8)
+Kernel/Parse/128/short-16                      4.973n ±  4%    4.759n ±  2%    -4.30% (p=0.000 n=8)
+Kernel/Parse/float64/short-16                  12.67n ± 10%    13.10n ±  4%         ~ (p=0.645 n=8)
+Kernel/Parse/64/long-16                        27.55n ±  3%    29.49n ±  5%    +7.04% (p=0.001 n=8)
+Kernel/Parse/128/long-16                       26.93n ±  4%    30.95n ±  4%   +14.97% (p=0.007 n=8)
+Kernel/Parse/float64/long-16                   41.14n ±  3%    43.37n ±  4%    +5.41% (p=0.014 n=8)
+Kernel/Parse/64/exponent-16                    11.45n ±  3%    11.98n ±  3%    +4.59% (p=0.002 n=8)
+Kernel/Parse/128/exponent-16                   11.54n ±  2%    13.64n ±  4%   +18.24% (p=0.000 n=8)
+Kernel/Parse/float64/exponent-16               15.36n ±  3%    16.00n ±  3%    +4.23% (p=0.010 n=8)
+Kernel/Parse/64/nan-16                         4.294n ±  8%    4.630n ±  5%    +7.81% (p=0.050 n=8)
+Kernel/Parse/128/nan-16                        4.277n ±  5%    7.036n ±  4%   +64.53% (p=0.000 n=8)
+Kernel/Parse/float64/nan-16                    5.464n ±  3%    5.734n ±  2%    +4.93% (p=0.001 n=8)
+Kernel/Parse/64/digits-16                      308.2n ± 13%    298.8n ±  5%         ~ (p=0.798 n=8)
+Kernel/Parse/128/digits-16                     328.1n ± 12%    294.8n ±  4%   -10.15% (p=0.010 n=8)
+Kernel/Append/64/mixed-16                      9.736n ±  3%   10.042n ±  3%    +3.14% (p=0.050 n=8)
+Kernel/Append/128/mixed-16                     9.053n ±  2%   10.850n ±  1%   +19.86% (p=0.000 n=8)
+Kernel/AppendSci/64/mixed-16                   11.37n ±  1%    11.84n ±  2%    +4.13% (p=0.000 n=8)
+Kernel/AppendSci/128/mixed-16                  14.92n ±  3%    16.75n ±  4%   +12.27% (p=0.000 n=8)
+Kernel/IsShort/128/mixed-16                   0.9537n ±  4%   0.7932n ±  3%   -16.83% (p=0.000 n=8)
+Kernel/PutShort/128/short-16                   4.387n ±  1%    4.510n ±  1%    +2.80% (p=0.003 n=8)
+Kernel/Append/128/short-16                     5.142n ±  1%    7.022n ±  1%   +36.56% (p=0.000 n=8)
+Kernel/IsLong/128/mixed-16                     1.097n ±  5%    1.120n ±  3%         ~ (p=0.195 n=8)
+Kernel/PutLong/128/long-16                     7.319n ±  1%    7.446n ±  3%    +1.75% (p=0.010 n=8)
+Kernel/Append/128/long-16                      8.443n ±  2%    9.560n ±  2%   +13.23% (p=0.000 n=8)
+Kernel/Append/128/amount11-16                  6.311n ±  1%    7.366n ±  2%   +16.72% (p=0.000 n=8)
+Kernel/Append/128/digits34-16                  9.204n ±  1%   10.795n ±  3%   +17.29% (p=0.000 n=8)
+Kernel/Append/128/shuffled-16                  6.615n ±  0%    7.367n ±  4%   +11.38% (p=0.000 n=8)
+Kernel/Append/float64/mixed-16                 23.75n ±  5%    23.48n ±  6%         ~ (p=0.505 n=8)
+Kernel/UnpackDigits/64/mixed-16                5.298n ±  2%    5.285n ±  3%         ~ (p=0.878 n=8)
+Kernel/UnpackDigits/128/mixed-16               8.983n ±  1%   10.020n ±  2%   +11.54% (p=0.000 n=8)
+Kernel/QuoQuantize/64/money-16                                 7.134n ±  5%
+Kernel/QuoQuantize/128/money-16                                16.87n ±  2%
+Kernel/RoundWide/64/exact-16                                   8.692n ±  2%
+Kernel/RoundWide/64/inexact-16                                 8.678n ±  6%
+Kernel/RoundWide/64/wide-16                                    9.631n ±  5%
+Kernel/RoundWide/64/subnormal-16                               8.575n ±  7%
+Kernel/IsCanonicalDPD/128/mixed-16                             2.223n ±  4%
+Kernel/IsShortFixed/128/mixed-16                              0.7955n ±  2%
+Kernel/ShortForm/128/short-16                                  3.260n ±  2%
+Kernel/FixedForm/128/short-16                                  1.718n ±  1%
+Kernel/PutLongFixed/128/long-16                                7.630n ±  3%
+geomean                                        5.068n          5.613n         +11.64%               ¹
+¹ benchmark set differs from baseline; geomeans may not be comparable
+
+                                            │     old      │                 new                  │
+                                            │     B/op     │    B/op     vs base                  │
+Kernel/Add/64/mixed-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Add/128/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Add/float64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Add/64/far-16                          0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Add/128/far-16                         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Add/float64/far-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Sub/64/mixed-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Sub/128/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Sub/float64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mul/64/mixed-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mul/128/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mul/float64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/64/inexact-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/128/inexact-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/float64/inexact-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/64/exact-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/128/exact-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/float64/exact-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/64/widest-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/128/widest-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/float64/widest-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/64/byzero-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/128/byzero-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/float64/byzero-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Add/128/drawn-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Sub/128/drawn-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mul/128/drawn-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/128/drawn-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/128/drawn-money-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Less/128/drawn-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/FMA/64/mixed-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/FMA/128/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/FMA/float64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/FMA/64/far-16                          0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/FMA/128/far-16                         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/FMA/float64/far-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Rem/64/money-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Rem/128/money-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Rem/float64/money-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mod/64/money-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mod/128/money-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mod/float64/money-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Rem/64/smallgap-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Rem/128/smallgap-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Rem/float64/smallgap-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mod/64/smallgap-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mod/128/smallgap-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mod/float64/smallgap-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Rem/64/maxgap-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Rem/128/maxgap-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Rem/float64/maxgap-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mod/64/maxgap-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mod/128/maxgap-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mod/float64/maxgap-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/RoundToIntegral/64/mixed-16            0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/RoundToIntegral/128/mixed-16           0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/RoundToIntegral/float64/mixed-16       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Quantize/64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Quantize/128/mixed-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Reduce/64/mixed-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Reduce/128/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/SameQuantum/64/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/SameQuantum/128/mixed-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Quantum/64/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Quantum/128/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Min/64/mixed-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Min/128/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Min/float64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Max/64/mixed-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Max/128/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Max/float64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Equal/64/mixed-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Equal/128/mixed-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Equal/float64/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Less/64/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Less/128/mixed-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Less/float64/mixed-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/LessEqual/64/mixed-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/LessEqual/128/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/LessEqual/float64/mixed-16             0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Compare/64/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Compare/128/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Compare/float64/mixed-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/TotalOrder/64/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/TotalOrder/128/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/AddSlow/128/mixed-16                   0.000 ± 0%
+Kernel/SubSlow/128/mixed-16                   0.000 ± 0%
+Kernel/MulSlow/128/mixed-16                   0.000 ± 0%
+Kernel/EqualSlow/128/mixed-16                 0.000 ± 0%
+Kernel/LessSlow/128/mixed-16                  0.000 ± 0%
+Kernel/LessEqualSlow/128/mixed-16             0.000 ± 0%
+Kernel/Key/64/mixed-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Key/128/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Unpack/64/mixed-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Unpack/128/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Pack/64/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Pack/128/mixed-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsNaN/64/mixed-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsNaN/128/mixed-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsNaN/float64/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsSignaling/64/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsSignaling/128/mixed-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsInf/64/mixed-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsInf/128/mixed-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsInf/float64/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsFinite/64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsFinite/128/mixed-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsZero/64/mixed-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsZero/128/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsZero/float64/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsSubnormal/64/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsSubnormal/128/mixed-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsCanonical/64/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsCanonical/128/mixed-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Signbit/64/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Signbit/128/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Signbit/float64/mixed-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Payload/64/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Payload/128/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/NaNWithPayload/64/mixed-16             0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/NaNWithPayload/128/mixed-16            0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/SignalingNaNWithPayload/64/mixed-16    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/SignalingNaNWithPayload/128/mixed-16   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Neg/64/mixed-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Neg/128/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Neg/float64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Abs/64/mixed-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Abs/128/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Abs/float64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/CopySign/64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/CopySign/128/mixed-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/CopySign/float64/mixed-16              0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Round/64/exact-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Round/128/exact-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Round/64/inexact-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Round/128/inexact-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Round/64/wide-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Round/128/wide-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Round/64/subnormal-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Round/128/subnormal-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/DPDFromBID/64/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/DPDFromBID/128/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/BIDFromDPD/64/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/BIDFromDPD/128/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/ToNative/64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/ToNative/128/mixed-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/FromNative/64/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/FromNative/128/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Widen/64/mixed-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Widen/float64/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Narrow/128/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Narrow/float64/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Int64To/64/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Int64To/128/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Int64To/float64/mixed-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Uint64To/64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Uint64To/128/mixed-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Uint64To/float64/mixed-16              0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Int64From/64/fraction-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Int64From/128/fraction-16              0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Int64From/float64/fraction-16          0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Uint64From/64/fraction-16              0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Uint64From/128/fraction-16             0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Uint64From/float64/fraction-16         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/64/integer-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/128/integer-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/64/exact-fraction-16         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/128/exact-fraction-16        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/64/typical-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/128/typical-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/64/typical-large-16          0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/128/typical-large-16         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/64/1e23-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/128/1e23-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/64/2^500-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/128/2^500-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/64/max-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/128/max-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/64/2^-500-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/128/2^-500-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/64/min-subnormal-16          0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/128/min-subnormal-16         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/64/integer-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/128/integer-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/64/exact-fraction-16         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/128/exact-fraction-16        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/64/typical-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/128/typical-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/64/typical-large-16          0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/128/typical-large-16         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/64/1e23-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/128/1e23-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/64/max-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/128/max-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/64/min-subnormal-16          0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/128/min-subnormal-16         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/64/short-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/128/short-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/64/short-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/128/short-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/64/long-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/128/long-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/64/long-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/128/long-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/64/subnormal-16            0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/128/subnormal-16           0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/64/subnormal-16            0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/128/subnormal-16           0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/64/directed-16             0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/128/directed-16            0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/64/directed-16             0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/128/directed-16            0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/64/directed-extreme-16     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/128/directed-extreme-16    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/64/directed-extreme-16     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/128/directed-extreme-16    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/64/far-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/128/far-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/64/far-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/128/far-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/128/drawn-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/128/drawn-large-16         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/64/short-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/128/short-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/float64/short-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/64/long-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/128/long-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/float64/long-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/64/exponent-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/128/exponent-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/float64/exponent-16              0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/64/nan-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/128/nan-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/float64/nan-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/64/digits-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/128/digits-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Append/64/mixed-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Append/128/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/AppendSci/64/mixed-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/AppendSci/128/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsShort/128/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/PutShort/128/short-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Append/128/short-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsLong/128/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/PutLong/128/long-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Append/128/long-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Append/128/amount11-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Append/128/digits34-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Append/128/shuffled-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Append/float64/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/UnpackDigits/64/mixed-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/UnpackDigits/128/mixed-16              0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/QuoQuantize/64/money-16                               0.000 ± 0%
+Kernel/QuoQuantize/128/money-16                              0.000 ± 0%
+Kernel/RoundWide/64/exact-16                                 0.000 ± 0%
+Kernel/RoundWide/64/inexact-16                               0.000 ± 0%
+Kernel/RoundWide/64/wide-16                                  0.000 ± 0%
+Kernel/RoundWide/64/subnormal-16                             0.000 ± 0%
+Kernel/IsCanonicalDPD/128/mixed-16                           0.000 ± 0%
+Kernel/IsShortFixed/128/mixed-16                             0.000 ± 0%
+Kernel/ShortForm/128/short-16                                0.000 ± 0%
+Kernel/FixedForm/128/short-16                                0.000 ± 0%
+Kernel/PutLongFixed/128/long-16                              0.000 ± 0%
+geomean                                                  ²               +0.00%               ³ ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean
+³ benchmark set differs from baseline; geomeans may not be comparable
+
+                                            │     old      │                 new                  │
+                                            │  allocs/op   │ allocs/op   vs base                  │
+Kernel/Add/64/mixed-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Add/128/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Add/float64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Add/64/far-16                          0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Add/128/far-16                         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Add/float64/far-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Sub/64/mixed-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Sub/128/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Sub/float64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mul/64/mixed-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mul/128/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mul/float64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/64/inexact-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/128/inexact-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/float64/inexact-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/64/exact-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/128/exact-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/float64/exact-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/64/widest-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/128/widest-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/float64/widest-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/64/byzero-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/128/byzero-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/float64/byzero-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Add/128/drawn-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Sub/128/drawn-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mul/128/drawn-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/128/drawn-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Div/128/drawn-money-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Less/128/drawn-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/FMA/64/mixed-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/FMA/128/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/FMA/float64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/FMA/64/far-16                          0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/FMA/128/far-16                         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/FMA/float64/far-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Rem/64/money-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Rem/128/money-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Rem/float64/money-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mod/64/money-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mod/128/money-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mod/float64/money-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Rem/64/smallgap-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Rem/128/smallgap-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Rem/float64/smallgap-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mod/64/smallgap-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mod/128/smallgap-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mod/float64/smallgap-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Rem/64/maxgap-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Rem/128/maxgap-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Rem/float64/maxgap-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mod/64/maxgap-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mod/128/maxgap-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Mod/float64/maxgap-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/RoundToIntegral/64/mixed-16            0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/RoundToIntegral/128/mixed-16           0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/RoundToIntegral/float64/mixed-16       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Quantize/64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Quantize/128/mixed-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Reduce/64/mixed-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Reduce/128/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/SameQuantum/64/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/SameQuantum/128/mixed-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Quantum/64/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Quantum/128/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Min/64/mixed-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Min/128/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Min/float64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Max/64/mixed-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Max/128/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Max/float64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Equal/64/mixed-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Equal/128/mixed-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Equal/float64/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Less/64/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Less/128/mixed-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Less/float64/mixed-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/LessEqual/64/mixed-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/LessEqual/128/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/LessEqual/float64/mixed-16             0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Compare/64/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Compare/128/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Compare/float64/mixed-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/TotalOrder/64/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/TotalOrder/128/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/AddSlow/128/mixed-16                   0.000 ± 0%
+Kernel/SubSlow/128/mixed-16                   0.000 ± 0%
+Kernel/MulSlow/128/mixed-16                   0.000 ± 0%
+Kernel/EqualSlow/128/mixed-16                 0.000 ± 0%
+Kernel/LessSlow/128/mixed-16                  0.000 ± 0%
+Kernel/LessEqualSlow/128/mixed-16             0.000 ± 0%
+Kernel/Key/64/mixed-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Key/128/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Unpack/64/mixed-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Unpack/128/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Pack/64/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Pack/128/mixed-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsNaN/64/mixed-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsNaN/128/mixed-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsNaN/float64/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsSignaling/64/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsSignaling/128/mixed-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsInf/64/mixed-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsInf/128/mixed-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsInf/float64/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsFinite/64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsFinite/128/mixed-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsZero/64/mixed-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsZero/128/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsZero/float64/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsSubnormal/64/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsSubnormal/128/mixed-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsCanonical/64/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsCanonical/128/mixed-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Signbit/64/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Signbit/128/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Signbit/float64/mixed-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Payload/64/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Payload/128/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/NaNWithPayload/64/mixed-16             0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/NaNWithPayload/128/mixed-16            0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/SignalingNaNWithPayload/64/mixed-16    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/SignalingNaNWithPayload/128/mixed-16   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Neg/64/mixed-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Neg/128/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Neg/float64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Abs/64/mixed-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Abs/128/mixed-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Abs/float64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/CopySign/64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/CopySign/128/mixed-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/CopySign/float64/mixed-16              0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Round/64/exact-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Round/128/exact-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Round/64/inexact-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Round/128/inexact-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Round/64/wide-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Round/128/wide-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Round/64/subnormal-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Round/128/subnormal-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/DPDFromBID/64/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/DPDFromBID/128/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/BIDFromDPD/64/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/BIDFromDPD/128/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/ToNative/64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/ToNative/128/mixed-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/FromNative/64/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/FromNative/128/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Widen/64/mixed-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Widen/float64/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Narrow/128/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Narrow/float64/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Int64To/64/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Int64To/128/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Int64To/float64/mixed-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Uint64To/64/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Uint64To/128/mixed-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Uint64To/float64/mixed-16              0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Int64From/64/fraction-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Int64From/128/fraction-16              0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Int64From/float64/fraction-16          0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Uint64From/64/fraction-16              0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Uint64From/128/fraction-16             0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Uint64From/float64/fraction-16         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/64/integer-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/128/integer-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/64/exact-fraction-16         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/128/exact-fraction-16        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/64/typical-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/128/typical-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/64/typical-large-16          0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/128/typical-large-16         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/64/1e23-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/128/1e23-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/64/2^500-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/128/2^500-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/64/max-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/128/max-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/64/2^-500-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/128/2^-500-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/64/min-subnormal-16          0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64To/128/min-subnormal-16         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/64/integer-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/128/integer-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/64/exact-fraction-16         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/128/exact-fraction-16        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/64/typical-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/128/typical-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/64/typical-large-16          0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/128/typical-large-16         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/64/1e23-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/128/1e23-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/64/max-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/128/max-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/64/min-subnormal-16          0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32To/128/min-subnormal-16         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/64/short-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/128/short-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/64/short-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/128/short-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/64/long-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/128/long-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/64/long-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/128/long-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/64/subnormal-16            0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/128/subnormal-16           0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/64/subnormal-16            0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/128/subnormal-16           0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/64/directed-16             0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/128/directed-16            0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/64/directed-16             0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/128/directed-16            0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/64/directed-extreme-16     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/128/directed-extreme-16    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/64/directed-extreme-16     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/128/directed-extreme-16    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/64/far-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/128/far-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/64/far-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float32From/128/far-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/128/drawn-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Float64From/128/drawn-large-16         0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/64/short-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/128/short-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/float64/short-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/64/long-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/128/long-16                      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/float64/long-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/64/exponent-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/128/exponent-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/float64/exponent-16              0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/64/nan-16                        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/128/nan-16                       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/float64/nan-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/64/digits-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Parse/128/digits-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Append/64/mixed-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Append/128/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/AppendSci/64/mixed-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/AppendSci/128/mixed-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsShort/128/mixed-16                   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/PutShort/128/short-16                  0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Append/128/short-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/IsLong/128/mixed-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/PutLong/128/long-16                    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Append/128/long-16                     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Append/128/amount11-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Append/128/digits34-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Append/128/shuffled-16                 0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/Append/float64/mixed-16                0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/UnpackDigits/64/mixed-16               0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/UnpackDigits/128/mixed-16              0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=8) ¹
+Kernel/QuoQuantize/64/money-16                               0.000 ± 0%
+Kernel/QuoQuantize/128/money-16                              0.000 ± 0%
+Kernel/RoundWide/64/exact-16                                 0.000 ± 0%
+Kernel/RoundWide/64/inexact-16                               0.000 ± 0%
+Kernel/RoundWide/64/wide-16                                  0.000 ± 0%
+Kernel/RoundWide/64/subnormal-16                             0.000 ± 0%
+Kernel/IsCanonicalDPD/128/mixed-16                           0.000 ± 0%
+Kernel/IsShortFixed/128/mixed-16                             0.000 ± 0%
+Kernel/ShortForm/128/short-16                                0.000 ± 0%
+Kernel/FixedForm/128/short-16                                0.000 ± 0%
+Kernel/PutLongFixed/128/long-16                              0.000 ± 0%
+geomean                                                  ²               +0.00%               ³ ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean
+³ benchmark set differs from baseline; geomeans may not be comparable

@@ -1,0 +1,5 @@
+before: 19:59  up 19 days, 19:36, 1 user, load averages: 4.49 4.61 6.85
+attempt 1 kept (1): before [float64 rows 41, geomean ratio 1.033, rows >1.20: 0] after [float64 rows 41, geomean ratio 1.040, rows >1.20: 0]: 20:01  up 19 days, 19:37, 1 user, load averages: 5.81 4.97 6.73
+attempt 2 kept (2): before [float64 rows 41, geomean ratio 1.042, rows >1.20: 0] after [float64 rows 41, geomean ratio 1.042, rows >1.20: 0]: 20:03  up 19 days, 19:39, 1 user, load averages: 5.84 5.21 6.64
+attempt 3 kept (3): before [float64 rows 41, geomean ratio 1.035, rows >1.20: 0] after [float64 rows 41, geomean ratio 1.045, rows >1.20: 0]: 20:04  up 19 days, 19:40, 1 user, load averages: 7.24 5.72 6.69
+after: 20:04  up 19 days, 19:40, 1 user, load averages: 7.24 5.72 6.69 kept=3
