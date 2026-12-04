@@ -1002,12 +1002,15 @@ and `AppendDecimal`, which behave as `ParseFloat`, `FormatFloat` and
 `AppendFloat` do, except where the quantum or the radix requires otherwise.
 `ParseDecimal` accepts what `ParseFloat` accepts: Go floating-point literal
 syntax, with underscores where `ParseFloat` allows them and hexadecimal
-mantissas with a binary exponent, `NaN` without a sign, and `Inf` and
-`Infinity` with one. A decimal numeral keeps the quantum of its digits.
+mantissas with a binary exponent, and `NaN`, `Inf` and `Infinity`, each with
+an optional sign. A sign before `NaN` is accepted, as IEEE 754-2019 clause
+5.12.1 requires and `ParseFloat` does not, and is not kept
+([#42](https://github.com/marcelocantos/go-decimal-proposal/issues/42)). A decimal numeral keeps the quantum of its digits.
 A hexadecimal one is rounded once from its exact binary value and takes the
 quantum a constant without one takes: exponent 0 for an integer that fits,
 otherwise the smallest coefficient (`0x1p-2` is `0.25`).
-There is no signalling or signed NaN spelling, as for floats.
+There is no signalling NaN spelling and no payload, as for floats
+([open issue 7](#open-issues)).
 A bitSize other than 64 is taken as 128, as `ParseFloat` takes one other than
 32 as 64.
 `ParseDecimal` rounds, rather than truncates, excess digits.
@@ -1513,7 +1516,8 @@ floats' treatment of `-0` and `+0` to every cohort.
    the first signalling one wins, otherwise the first
    (the General Decimal Arithmetic rule).
    A NaN created by an invalid operation is the canonical quiet NaN.
-   Conversions to and from `float64` and text do not carry payloads.
+   Conversions to and from `float64` and text do not carry payloads
+   ([open issue 7](#open-issues)).
    Reason: this is the `float64` precedent; dynamic rounding modes
    are global state Go does not have, and the financial half-up case
    is a rounding *operation* (`Round`, `Quantize`), not a mode.
@@ -3004,14 +3008,37 @@ before the types appear in default builds.
    arbitrary-precision representation. Even quantum-preserving decimal output
    does not preserve every original spelling, such as exponent letter case.
 
-7. **NaN payloads**.
-   Resolved for arithmetic: operators propagate NaN payloads and signs
-   (design decision 4). On darwin/arm64, a `decimal64` NaN keeps
-   payload `0x123` through `x + 1`, as a `float64` NaN does.
-   Still open: whether conversions between binary and decimal,
-   `strconv` and `fmt` should carry payloads too, and whether `TotalOrder`
-   should order NaNs by payload and signalling bit,
-   as IEEE 754-2008's clause 5.10 required; IEEE 754-2019 relaxed the ordering of NaNs.
+7. **NaN text.** Operators propagate a NaN's sign and payload (design
+   decision 4), and `math/decimal` reads and sets payloads, but
+   text carries neither.
+   `ParseDecimal` reads `nan` with an optional sign and returns the canonical
+   quiet NaN, and `FormatDecimal`, `fmt` and `println` write `NaN`, as
+   `ParseFloat` and `FormatFloat` do apart from the sign.
+   The question is whether decimal text should also carry the signalling state
+   and the payload (`-sNaN42`), and if so, whether output writes them or only
+   input reads them ([#50](https://github.com/marcelocantos/go-decimal-proposal/issues/50)).
+   Conversions between binary and decimal formats, which do not carry payloads,
+   raise the same question.
+   - *For:* IEEE 754-2019 clause 5.12.1 recommends reading "snan" as a
+     signalling NaN and offering a payload suffix on output, and requires that
+     any such output be accepted as input.
+     The General Decimal Arithmetic, decNumber and Python's `decimal` read and
+     write `sNaN` and `NaN123`, and the published decimal test vectors use the
+     form; the kernel already reads it for them.
+     The decimal types are new, so they can conform from the start.
+   - *Against:* clause 5.12.1 applies to binary formats as much as to decimal
+     ones, and `float64` text does neither.
+     Adopting it for decimals alone makes the two types' text differ where
+     nothing about decimals calls for it, and the language definition simpler
+     and consistent is worth more than conformance to a recommendation.
+     Writing the form changes output that other readers, `ParseFloat` among
+     them, may reject, and a program moved from `float64` would print
+     differently.
+     Payloads already round-trip exactly through `math/decimal`'s codecs and
+     payload functions.
+   - *Preference:* follow floats.
+     `ParseDecimal` rejects `snan` and payloads, and output writes `NaN`.
+     If Go adopts clause 5.12.1's forms, it adopts them for both types together.
 
 8. **Experiment-off API visibility — resolved at 518d5cb6cf.**
    The implementation makes decimal opt-in at build time and conditionally
