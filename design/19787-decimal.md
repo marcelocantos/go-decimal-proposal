@@ -1,6 +1,6 @@
 # Proposal: add decimal floating-point types (`decimal64`, `decimal128`)
 
-Author: Marcelo Cantos
+Authors: Marcelo Cantos, Michael Howard ([MiguelDecimal128](https://github.com/migueldecimal128))
 
 Original proposal: Mura Li ([@typeless](https://github.com/typeless))
 
@@ -349,7 +349,7 @@ its arithmetic works on, laid out or XORed so that all bits clear means zero
 In software `decimal64` is BID, XORed with the encoding of `0E+0`, and
 `decimal128` is
 [UBD](https://migueldecimal128.github.io/decimal128-www/whitepapers/ubd.html), a
-layout of the same fields designed by MiguelDecimal128, in which the coefficient
+layout of the same fields designed by Michael Howard, in which the coefficient
 comes out with one mask, the exponent with one shift, and all bits clear is
 already `0E+0`.
 With the decimal units of `ppc64le` and `s390x` both are DPD, XORed.
@@ -385,7 +385,7 @@ own boundary tests, ABI support and public API coverage.
 `decimal32` is not proposed: its seven digits are too few for most applications,
 and no workload case for it has been made.
 
-MiguelDecimal128 has measured the performance case for `decimal64`
+Michael Howard has measured the performance case for `decimal64`
 ([go-decimal-proposal#48](https://github.com/marcelocantos/go-decimal-proposal/issues/48)).
 Five application programs, the UW-Madison decimal benchmarks and Cowlishaw's
 telco, ran as one Go program at either width on an Apple M3 Pro and an Intel
@@ -402,7 +402,7 @@ table fitted a cache level at 8 bytes per value and not at 16, by up to three
 times; sequential loops and sorting were level or favoured `decimal128`.
 None of the five programs works on large in-memory columns, the case named
 above.
-MiguelDecimal128 concludes that the measurements do not support the performance
+Michael Howard concludes that the measurements do not support the performance
 argument for `decimal64`, and suggests that the first release provide
 `decimal128` with conversions to and from the decimal32 and decimal64
 interchange encodings for compact storage, and add `decimal64` when a measured
@@ -1806,7 +1806,7 @@ It changes:
   Map keys hash the kernel's canonical key and compare numerically.
 - **The standard library.** `internal/bid` is the one kernel: `decimal64`'s
   arithmetic is generated from width-generic templates and works on BID, and
-  `decimal128`'s is the UBD kernel, written by MiguelDecimal128, behind which
+  `decimal128`'s is the UBD kernel, written by Michael Howard, behind which
   the BID entry points are conversions.
   `TestNoBIDStrawman` fails on BID encoding logic anywhere else in `src` or
   `test`, with eight files allowlisted, each for a stated reason.
@@ -1972,7 +1972,7 @@ That review predates much of today's kernel: since b7cc5d04b8, `internal/bid`
 has gained 15,445 and lost 4,817 lines of non-test code, and `internal/decimal`,
 3,399 lines that hold the elementary functions, was written.
 Of the lines added to `internal/bid`, 6,043 are the UBD kernel that
-MiguelDecimal128 contributed
+Michael Howard contributed
 ([marcelocantos/go#1](https://github.com/marcelocantos/go/pull/1), #7 and #8).
 Help from the community is welcome.
 
@@ -2056,6 +2056,49 @@ Help from the community is welcome.
    decimal counterpart.
    They are follow-ups, not part of this proposal.
 
+## Authors
+
+Marcelo Cantos designed the language change: the types, the specification
+text, the standard-library API and the decisions in this document, which are
+his.
+
+Michael Howard ([MiguelDecimal128](https://github.com/migueldecimal128);
+[decimal128.com](https://www.decimal128.com),
+[LinkedIn](https://www.linkedin.com/in/miguel-decimal128-howard/)) contributed
+to the decimal implementation underneath it, not to the Go front end.
+He designed UBD, the layout in which the prototype stores `decimal128`
+([UBD](https://migueldecimal128.github.io/decimal128-www/whitepapers/ubd.html)),
+and wrote its kernel in `internal/bid`, the compiler's `decimal128` fast paths
+and the conversions in the runtime and `strconv`
+([UBD in a Compiler](https://migueldecimal128.github.io/decimal128-www/whitepapers/ubd-go.html),
+[marcelocantos/go#1](https://github.com/marcelocantos/go/pull/1), #7 and #8).
+He added IEEE 754-2019's comparison and classification operations to
+`math/decimal` (`TotalOrder`, `Class` and the clause 5.7.2 predicates) and
+checked the kernel against the Cairo University decimal128 vectors
+([marcelocantos/go#2](https://github.com/marcelocantos/go/pull/2)).
+His library [decimal128-go](https://github.com/migueldecimal128/decimal128-go)
+and his Go port of the UW-Madison decimal application benchmarks are the
+comparison points for the prototype's performance figures.
+
+### Where the authors differ
+
+Michael Howard's general position is that where a choice is open, the decimal
+types should follow IEEE 754-2019, so that Go leads other languages in
+adopting decimal floating point.
+He differs from this document on three points:
+
+- **Widths** ([open issue 1](#open-issues)): he would release `decimal128`
+  alone first, with conversions to and from the decimal32 and decimal64
+  interchange encodings, and add `decimal64` when a measured workload needs it
+  ([Two widths](#two-widths), [#48](https://github.com/marcelocantos/go-decimal-proposal/issues/48)).
+- **Hexadecimal input**: he would not read it.
+  IEEE 754-2019 defines hexadecimal-significand text for binary formats only
+  (clauses 5.4.3 and 5.12.3), and a decimal value has no use for a
+  binary-scaled significand ([#50](https://github.com/marcelocantos/go-decimal-proposal/issues/50)).
+- **NaN text** ([open issue 4](#open-issues)): he favours clause
+  5.12.1's forms, reading "snan" as a signalling NaN and accepting a payload,
+  as the General Decimal Arithmetic and Python's `decimal` do.
+
 ## Acknowledgements
 
 This design builds on [#19787](https://go.dev/issue/19787), proposed by Mura Li
@@ -2063,14 +2106,3 @@ This design builds on [#19787](https://go.dev/issue/19787), proposed by Mura Li
 The discussion on that issue shaped this proposal, in particular the argument
 for built-in types over a library and the focus on IEEE 754 conformance.
 Thanks to all who took part.
-
-MiguelDecimal128 ([@migueldecimal128](https://github.com/migueldecimal128))
-designed UBD, the layout in which the prototype stores `decimal128`
-([UBD](https://migueldecimal128.github.io/decimal128-www/whitepapers/ubd.html)),
-and wrote its kernel in `internal/bid`, the compiler's `decimal128` fast paths
-and the conversions in the runtime and `strconv`
-([UBD in a Compiler](https://migueldecimal128.github.io/decimal128-www/whitepapers/ubd-go.html),
-[marcelocantos/go#1](https://github.com/marcelocantos/go/pull/1)).
-His library [decimal128-go](https://github.com/migueldecimal128/decimal128-go)
-and his Go port of the UW-Madison decimal application benchmarks are the
-comparison points for the prototype's performance figures.
